@@ -1,0 +1,38 @@
+// IL MIO PROFILO (dall'indicatore in alto a destra): lingua, notifiche, accesso. Tutto DEMO.
+import { t, lingua, impostaLingua } from '../core/i18n.js';
+import { esc } from '../core/format.js';
+import { memoria } from '../core/store.js';
+import { riquadro } from '../ui/componenti.js';
+import { ICONE } from '../ui/icone.js';
+
+export default {
+  titolo: 'acc_titolo',
+  async disegna({ profilo }) {
+    const l = lingua();
+    return `<div class="testa-sezione"><h1>${esc(t('acc_titolo'))}</h1></div>
+    <div class="griglia">
+      ${riquadro({ titolo: t('lingua'), corpo: `<div class="scelta-lingua" role="group" aria-label="${esc(t('lingua'))}">
+        ${['it', 'en'].map(x => `<button type="button" data-lingua-profilo="${x}" aria-pressed="${x === l}" lang="${x}"><b>${x.toUpperCase()}</b>${esc(t('lingua_' + x))}</button>`).join('')}</div>
+        <p class="piccolo muto">${esc(t('acc_lingua_nota'))}</p>` })}
+      ${riquadro({ titolo: t('acc_notifiche'), corpo: `<p class="riga-icona">${ICONE.campana_off}${esc(t('acc_notifiche_nota'))}</p>` })}
+      ${riquadro({ titolo: t('acc_accesso'), corpo: `<p class="riga-icona">${ICONE.lucchetto}${esc(t('acc_accesso_nota'))}</p>` })}
+      ${riquadro({ titolo: t('demo_titolo'), corpo: `<p class="muto">${esc(profilo ? profilo.nome + ' ' + profilo.cognome : '')} · ${esc(t('demo_striscia'))}</p>
+        <div class="azioni"><button type="button" class="btn btn-secondario" data-azzera>${esc(t('acc_azzera_demo'))}</button>
+        <button type="button" class="btn btn-secondario" data-esci>${esc(t('acc_esci_demo'))}</button></div>
+        <p class="piccolo esito" role="status" hidden>${esc(t('acc_azzerato'))}</p>` })}
+    </div>`;
+  },
+  collega(pagina, ctx) {
+    pagina.addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.linguaProfilo) return impostaLingua(b.dataset.linguaProfilo);
+      if (b.hasAttribute('data-azzera')) {
+        const lingua = memoria.leggi('lingua');
+        memoria.azzeraDemo(); memoria.scrivi('demo_entrato', true); if (lingua) memoria.scrivi('lingua', lingua);
+        await ctx.aggiornaNonLetti();
+        const esito = document.querySelector('.esito'); if (esito) esito.hidden = false;
+      }
+      if (b.hasAttribute('data-esci')) { memoria.togli('demo_entrato'); location.hash = '#/accesso'; }
+    });
+  },
+};

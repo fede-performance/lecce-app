@@ -1,0 +1,70 @@
+/* OASIS ATHLETE · token del design system
+   Stessi valori di tema.py della centrale staff (OASIS ELITE PERFORMANCE, 06/12/2026):
+   se cambia un colore là, si cambia anche qui. Rosso, giallo e verde sono SOLO stati. */
+
+@font-face { font-family: 'Exo 2'; font-style: normal; font-weight: 600 800; font-display: swap;
+  src: url(../fonts/exo2-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Exo 2'; font-style: normal; font-weight: 600 800; font-display: swap;
+  src: url(../fonts/exo2-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(../fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(../fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* marchio */
+  --navy: #0A1A33;          /* barre, titoli, pulsanti principali */
+  --navy-2: #12284A;        /* voce attiva del menu */
+  --navy-linea: #1E3558;    /* bordi su fondo navy */
+  --cyan: #18D4F0;          /* accento SOLO su fondo navy */
+  --cyan-scuro: #0A7F95;    /* accento su fondo chiaro (4,6:1 su bianco) */
+  --cyan-chiaro: #E3F8FC;
+  --testo: #0F1B2D;
+  --testo-2: #5B6B82;       /* note e didascalie (5,4:1 su bianco) */
+  --testo-menu: #C9D4E5;
+  --testo-menu-2: #8FA3C0;
+  --sfondo: #F3F5F9;
+  --bianco: #FFFFFF;
+  --linea: #E2E7EF;
+  --griglia: #E9EDF3;
+
+  /* stati: solo significato (fatto / da fare / in ritardo, priorità) */
+  --rosso: #C62839;  --rosso-chiaro: #FBE7E9;
+  --giallo: #F2B33D; --giallo-chiaro: #FFF4DE; --giallo-testo: #8A5A00;
+  --verde: #1E7F45;  --verde-chiaro: #E6F4EA;
+
+  /* serie dei grafici: stesso ordine della centrale staff, mai rimescolato */
+  --serie-1: #1F5FBF; --serie-2: #F47230; --serie-3: #0FA3B8; --serie-4: #6A4CE2;
+  --serie-chiara: #9DBBE6;
+
+  /* tipi di evento del calendario: identità, non stati (niente rosso/giallo/verde) */
+  --ev-allenamento: #0A1A33;
+  --ev-gara: #0A7F95;
+  --ev-recupero: #9DBBE6;
+  --ev-palestra: #5A6478;
+  --ev-riposo: #C9D1DD;
+  --ev-viaggio: #FFFFFF;     /* con bordo navy */
+  --ev-riunione: #6A4CE2;
+  --ev-altro: #8FA3C0;
+
+  /* caratteri */
+  --font-titoli: 'Exo 2', Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-testo: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* misure: 3 raggi con significato (riquadri, comandi, etichette), spaziatura su base 4 */
+  --r-card: 14px; --r-ctrl: 10px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --ombra: 0 1px 2px rgba(10,26,51,.04), 0 2px 8px rgba(10,26,51,.04);
+  --ombra-alta: 0 12px 40px rgba(10,26,51,.25);
+
+  /* struttura */
+  --altezza-top: 60px;
+  --altezza-nav: 64px;
+  --larghezza-rail: 92px;
+  --larghezza-side: 248px;
+  --contenuto-max: 1120px;
+}
