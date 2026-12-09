@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheda prova pratica · Body Map 2.0 (DEMO)</title>
+<!-- Scheda da stampare per la prova guidata (docs/TEST_PRATICO_BODY_MAP.md). Nessun dato personale: niente nomi. -->
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root { --navy: #0B1F3A; --riga: #C8D2E0; --tenue: #5A6B82; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--navy); font-size: 11.5px; line-height: 1.35; margin: 0 auto; max-width: 190mm; padding: 8mm 0; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  h2 { font-size: 13.5px; margin: 14px 0 4px; }
+  p { margin: 3px 0; }
+  .sotto { color: var(--tenue); }
+  .testa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 4px; }
+  .campo { border: 1px solid var(--riga); border-radius: 4px; padding: 4px 6px; min-height: 30px; }
+  .campo small { display: block; color: var(--tenue); font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid var(--riga); padding: 4px 5px; text-align: left; vertical-align: top; }
+  th { background: #EEF2F7; font-size: 10.5px; }
+  table.compiti { table-layout: fixed; break-inside: avoid; }
+  table.compiti th:nth-child(1) { width: 5%; } table.compiti th:nth-child(2) { width: 22%; } table.compiti th:nth-child(3) { width: 26%; }
+  table.compiti th:nth-child(4) { width: 15%; } table.compiti th:nth-child(5) { width: 7%; } table.compiti th:nth-child(6) { width: 7%; }
+  table.compiti th:nth-child(7) { width: 8%; } table.compiti th:nth-child(8) { width: 10%; }
+  table.compiti td { height: 30px; }
+  code { font-family: Consolas, monospace; font-size: 10px; overflow-wrap: anywhere; }
+  .sigle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 10px; margin-top: 4px; }
+  .pagina2 { break-before: page; }
+  .scala { white-space: nowrap; letter-spacing: 6px; }
+  @media screen { body { padding: 16px; } }
+</style>
+</head>
+<body>
+  <h1>Prova pratica · Body Map 2.0</h1>
+  <p class="sotto">OASIS Athlete · DEMO · scheda v1 del 08/12/2026 · 5 minuti a persona · <b>niente nomi, niente dolori veri</b></p>
+
+  <div class="testa">
+    <div class="campo"><small>Prova n.</small></div>
+    <div class="campo"><small>Profilo (A / B / C)</small></div>
+    <div class="campo"><small>Telefono (iPhone / Android)</small></div>
+    <div class="campo"><small>Data e osservatore (iniziali)</small></div>
+  </div>
+  <p><b>Regole:</b> telefono in una mano sola, in piedi. L'osservatore non aiuta; dopo 30 secondi bloccati segna «no» e passa oltre. Riuscito: <b>S</b> sì · <b>N</b> no · <b>A</b> con aiuto.</p>
+
+  <h2>Profilo A · davanti, coscia <span class="sotto">(indirizzo: <code>?oggi=2026-12-14&amp;ora=08:10#/morning</code>)</span></h2>
+  <table class="compiti">
+    <tr><th>N.</th><th>Compito</th><th>Deve comparire</th><th>Codice</th><th>Riuscito</th><th>Secondi</th><th>Errori</th><th>Note</th></tr>
+    <tr><td>A1</td><td>Vasto mediale destro</td><td>Coscia davanti, interno sopra il ginocchio · destro</td><td><code>CA.VM.DX</code></td><td class="vuoto"></td><td class="vuoto"></td><td class="vuoto"></td><td class="note"></td></tr>
+    <tr><td>A2</td><td>Vasto laterale sinistro, a metà</td><td>Coscia, lato esterno, al centro · sinistro</td><td><code>CA.VL.M.SX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>A3</td><td>Adduttore lungo destro</td><td>Interno coscia, in alto · destro</td><td><code>CM.ADD_LUNGO.DX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>A4</td><td>Togli il vasto laterale con la ×</td><td>restano 2 zone</td><td>—</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>A5</td><td>Natura vuota, invia</td><td>conferma con readiness</td><td>—</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Profilo B · dietro, zone piccole <span class="sotto">(<code>?oggi=2026-12-17&amp;ora=08:10#/morning</code>)</span></h2>
+  <table class="compiti">
+    <tr><th>N.</th><th>Compito</th><th>Deve comparire</th><th>Codice</th><th>Riuscito</th><th>Secondi</th><th>Errori</th><th>Note</th></tr>
+    <tr><td>B1</td><td>Vista Dietro: semitendinoso sinistro, in basso</td><td>Coscia dietro, al centro, in basso · sinistro</td><td><code>CP.ST.D.SX</code></td><td class="vuoto"></td><td class="vuoto"></td><td class="vuoto"></td><td class="note"></td></tr>
+    <tr><td>B2</td><td>Tendine d'Achille destro</td><td>Tendine sopra il tallone · destro</td><td><code>CV.ACHILLE.DX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>B3</td><td>Bicipite femorale sinistro, a metà</td><td>Coscia dietro, esterno, a metà · sinistro</td><td><code>CP.BF.M.SX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>B4</td><td>Togli il bicipite toccando di nuovo la zona</td><td>restano 2 zone</td><td>—</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>B5</td><td>Natura «Muscolo», invia</td><td>conferma</td><td>—</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Profilo C · davanti e dietro, elenco <span class="sotto">(<code>?oggi=2026-12-16&amp;ora=08:10#/morning</code>)</span></h2>
+  <table class="compiti">
+    <tr><th>N.</th><th>Compito</th><th>Deve comparire</th><th>Codice</th><th>Riuscito</th><th>Secondi</th><th>Errori</th><th>Note</th></tr>
+    <tr><td>C1</td><td>Inguine sinistro</td><td>Inguine · sinistro</td><td><code>TA.INGUINALE.SX</code></td><td class="vuoto"></td><td class="vuoto"></td><td class="vuoto"></td><td class="note"></td></tr>
+    <tr><td>C2</td><td>Dietro: gluteo destro, in alto</td><td>Gluteo, in alto · destro</td><td><code>BA.GLUTEO_MEDIO.DX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>C3</td><td>Tendine d'Achille sinistro</td><td>Tendine sopra il tallone · sinistro</td><td><code>CV.ACHILLE.SX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>C4</td><td>Da «Elenco»: vasto mediale sinistro</td><td>Coscia davanti, interno sopra il ginocchio · sinistro</td><td><code>CA.VM.SX</code></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>C5</td><td>Togli l'inguine con la ×, invia</td><td>restano 3 zone</td><td>—</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <section class="pagina2">
+    <h2>Sigle degli errori</h2>
+    <div class="sigle">
+      <span><b>L</b> lato sbagliato (DX/SX)</span><span><b>V</b> zona vicina sbagliata</span><span><b>Z</b> non capisce che il 1° tocco ingrandisce</span><span><b>T</b> tocco non preso / zona piccola</span>
+      <span><b>R</b> non sa togliere una zona</span><span><b>D</b> non trova Dietro / Corpo intero</span><span><b>M</b> serve la seconda mano</span><span><b>A</b> altro (nelle note)</span>
+    </div>
+
+    <h2>Domande finali <span class="sotto">(cerchiare: 1 = per niente, 5 = del tutto)</span></h2>
+    <table>
+      <tr><td>Era chiaro quale fosse il lato destro?</td><td class="scala">1 2 3 4 5</td></tr>
+      <tr><td>Le zone erano abbastanza grandi per il dito?</td><td class="scala">1 2 3 4 5</td></tr>
+      <tr><td>Lo rifaresti ogni mattina in meno di un minuto?</td><td class="scala">1 2 3 4 5</td></tr>
+    </table>
+
+    <h2>Difficoltà e proposte</h2>
+    <div class="campo" style="min-height: 70mm"></div>
+
+    <h2>Riepilogo (a fine giornata)</h2>
+    <table>
+      <tr><th>Sigla</th><th>L</th><th>V</th><th>Z</th><th>T</th><th>R</th><th>D</th><th>M</th><th>A</th><th>Compiti riusciti / totali</th></tr>
+      <tr><td>Quante volte</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <p class="sotto">Dopo la prova: controllare i codici nella pagina staff (Admin, data del profilo, scheda BodyMap). Le modifiche grafiche non cambiano codici né struttura dei dati (BODY_MAP.md §10).</p>
+  </section>
+</body>
+</html>

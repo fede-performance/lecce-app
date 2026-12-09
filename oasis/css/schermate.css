@@ -187,6 +187,8 @@
 .carta-dati div { background: var(--navy-2); padding: 8px 10px; }
 .carta-dati dt { font-size: 11px; color: var(--testo-menu-2); }
 .carta-dati dd { margin: 0; font-weight: 700; font-size: 14px; }
+/* telefoni stretti (es. 320 px): 2 colonne, così la data di nascita non viene tagliata */
+@media (max-width: 359px) { .carta-dati { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .da-inserire { color: var(--testo-menu-2); font-weight: 500; font-style: italic; }
 @media (min-width: 720px) {
   .carta-id { grid-template-columns: 120px 1fr minmax(0, 1.3fr); padding: var(--s5); align-items: center; }
@@ -243,6 +245,7 @@
 .accesso-scheda { position: relative; background: var(--bianco); color: var(--testo); border-radius: var(--r-card); padding: var(--s5) var(--s4) var(--s4); box-shadow: var(--ombra-alta); }
 .accesso-scheda .demo-bollino { position: absolute; top: 16px; right: 16px; }
 .accesso-scheda h1 { font-size: 24px; }
+.accesso-scheda .demo-bollino + h1 { padding-right: 112px; }   /* il bollino non copre i titoli lunghi */
 .avviso-accesso { display: flex; gap: 8px; align-items: flex-start; background: var(--giallo-chiaro); color: var(--giallo-testo); border-radius: var(--r-ctrl); padding: var(--s3); font-size: 13.5px; font-weight: 600; margin: var(--s3) 0 0; }
 .avviso-accesso svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 .accesso-scheda .btn-secondario[disabled] { opacity: .55; }

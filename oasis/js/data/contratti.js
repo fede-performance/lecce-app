@@ -9,6 +9,9 @@
 // - forza.json e il foglio «Schede palestra» restano due fonti distinte: ProgrammaPalestra.fonte
 //   dice da dove arriva ogni programma; non si uniscono e non si inventano collegamenti tra i due.
 // - L'RPE ufficiale resta quello che lo staff scrive nel Database.
+// - Questionari (dal 08/12/2026, solo demo): l'atleta INVIA Morning, zone della Body Map ed RPE, ma
+//   dal servizio gli tornano solo esito, ora e readiness. Le zone e lo storico dei sintomi li vede
+//   solo lo staff autorizzato (struttura in js/questionari/archivio-demo.js e docs/DATI_E_ESPORTAZIONE.md).
 
 /**
  * @typedef {{it: string, en: string} | string} TestoBilingue  Testo già tradotto dallo staff, oppure in una lingua sola.
@@ -30,6 +33,22 @@
  * @property {string} data                  AAAA-MM-GG
  * @property {{previsto: boolean, scadenza: string|null, compilato: boolean, ora: string|null, readiness: number|null}} morning
  * @property {{previsto: boolean, apertura: string|null, scadenza: string|null, compilato: boolean, ora: string|null}} rpe
+ *
+ * @typedef {Object} SedutaRpe            seduta di oggi a cui è legato l'RPE (il giocatore non la sceglie)
+ * @property {string} id
+ * @property {string} data
+ * @property {string} ora                   inizio HH:MM
+ * @property {string} fine                  fine prevista HH:MM
+ * @property {'allenamento'|'recupero'|'gara'} tipo
+ * @property {string|null} md
+ * @property {TestoBilingue} titolo
+ * @property {string} apertura              da quando si può compilare (fine della seduta)
+ * @property {string} scadenza              fino a quando (poi serve lo sblocco dello staff)
+ *
+ * @typedef {Object} ContestoRpe
+ * @property {string} data
+ * @property {string} ora
+ * @property {{seduta: SedutaRpe, stato: 'non_aperta'|'aperta'|'chiusa'|'sbloccata'|'compilata', ora_invio: string|null}[]} sedute
  *
  * @typedef {'allenamento'|'gara'|'recupero'|'palestra'|'riposo'|'viaggio'|'riunione'|'altro'} TipoEvento
  *
@@ -166,5 +185,5 @@ export function verificaNessunDatoSanitario(oggetto, percorso = '') {
 // L'interfaccia che ogni servizio dati (demo o reale) deve offrire.
 export const METODI_SERVIZIO = [
   'profilo', 'oggi', 'eventi', 'avvisi', 'segnaAvviso', 'segnaTuttiLetti', 'programmiPalestra', 'gps', 'vald',
-  'inviaMorning', 'inviaRpe',
+  'inviaMorning', 'inviaRpe', 'rpeContesto', 'morningDaCorreggere',
 ];

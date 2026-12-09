@@ -22,6 +22,7 @@ I moduli JavaScript funzionano solo tramite un server: aprire il file con doppio
 2. Aprire nel browser:
    - app: <http://127.0.0.1:8642/oasis/>;
    - prove automatiche: <http://127.0.0.1:8642/oasis/prove/>.
+   - pagina staff DEMO dei questionari (esportazione, Body Map di squadra, sblocco RPE): <http://127.0.0.1:8642/oasis/staff-demo/>.
 3. Per provare dal telefono, usare gli strumenti per sviluppatori del browser (vista dispositivo).
 
 Parametri di prova da aggiungere all'indirizzo:
@@ -29,7 +30,22 @@ Parametri di prova da aggiungere all'indirizzo:
 | Parametro | Effetto |
 |---|---|
 | `?oggi=2026-12-07` | Fissa il giorno e l'ora (09:00), così le schermate sono ripetibili |
-| `?dati=reale` | Usa lo scheletro dei dati veri, che risponde sempre «non collegato»: serve a vedere i messaggi di errore |
+| `?ora=10:00` | Fissa l'ora (con `?oggi=`): serve a provare le finestre dell'RPE, es. `?oggi=2026-12-09&ora=12:30` (aperta), `ora=10:00` (non ancora aperta), `ora=15:00` (scaduta) |
+| `?dati=reale` | Usa il servizio dei dati veri. Senza un indirizzo dell'API (`CONFIG.api` è vuoto) risponde sempre «non collegato» e non fa nessuna chiamata di rete |
+| `?dati=reale&api=locale` | Solo da `127.0.0.1` o `localhost`: collega la PWA al **Worker OASIS in locale** (`http://127.0.0.1:8787`, dati fittizi). Vedi sotto |
+
+## Prova con il backend locale (dal 08/12/2026)
+
+Il backend dei questionari (Cloudflare Worker + D1) è in `fede-performance/performance-lab`, ramo `feature/questionari-atleti`, cartella
+`oasis_backend` (guida nel suo `LEGGIMI.md`). **Solo in locale**: nessun account Cloudflare, nessun dato reale.
+
+- `powershell -ExecutionPolicy Bypass -File oasis_backend\strumenti\AVVIA_PROVA_QUESTIONARI.ps1` avvia Worker, PWA e pagina staff.
+- App: <http://127.0.0.1:8642/oasis/?dati=reale&api=locale>. La prima schermata chiede il **codice di attivazione** (monouso, 7 giorni),
+  che il lanciatore stampa per l'atleta fittizio G9001. Il telefono riceve un token salvato come `oasis_token_dispositivo`; se viene revocato
+  o scade, l'app torna alla schermata di collegamento.
+- `?oggi=` e `?ora=` valgono anche qui, ma solo in prova locale: il Worker li accetta solo con `AMBIENTE=prova`.
+- La **DEMO resta com'era**: senza `?dati=reale` non chiama il backend. In modalità reale la targhetta in alto dice «PROVA LOCALE».
+- Restano non collegati (anche in modalità reale): GPS, VALD, palestra e avvisi, che arriveranno in fasi successive.
 
 ## Struttura
 
@@ -54,9 +70,22 @@ oasis/
 │   │   ├── demo/           dati inventati, generati a partire dalla data di oggi
 │   │   └── real/           scheletro dei collegamenti futuri: oggi risponde sempre «non collegato»
 │   ├── ui/                 guscio e menu, componenti, grafici SVG, icone
-│   └── screens/            oggi, programma, palestra, avvisi, player-id, questionario (Morning/RPE),
-│                           profilo, accesso (DEMO)
-└── prove/                  prove automatiche nel browser (65 controlli)
+│   ├── questionari/        Morning Wellness, Body Map e RPE (08/12/2026):
+│   │   ├── definizioni.js  domande, scale, icone, versioni (unica fonte dei testi dei questionari)
+│   │   ├── bodymap-dati.js Body Map 2.0: 96 zone anatomiche con codici, geometria SVG, 12 distretti storici, corrispondenze
+│   │   ├── bodymap.js      componente Body Map (due tocchi: parte del corpo → zona; davanti/dietro, elenco a 9 categorie)
+│   │   ├── archivio-demo.js struttura dei dati, regole di salvataggio, correzioni, storico DEMO, vista unificata
+│   │   ├── accesso.js      permessi per ruolo applicati AI DATI (datiPerRuolo)
+│   │   └── esporta.js      Excel (.xlsx) e CSV: Morning, BodyMap (una riga per zona), RPE, Riepilogo
+│   └── screens/            oggi, programma, palestra, avvisi, player-id, morning, rpe,
+│                           questionario (parti comuni), profilo, accesso (DEMO)
+├── css/questionari.css     stili di Morning, Body Map e RPE
+├── staff-demo/             pagina staff DEMO: filtri, esportazione, Body Map di squadra, sblocco RPE
+├── docs/                   QUESTIONARI.md, BODY_MAP.md, DATI_E_ESPORTAZIONE.md, SCALA_RPE_CONFRONTO.md,
+│                           TEST_PRATICO_BODY_MAP.md, REQUISITI_FUTURI.md, PROPOSTA_REGISTRO_DECISIONI.md
+└── prove/                  prove automatiche nel browser (183 controlli), server ristretto e script
+                            per la prova sul telefono (avvia_prova_telefono.ps1 e pulisci_prova_telefono.ps1,
+                            da amministratore; procedura in docs/TEST_PRATICO_BODY_MAP.md)
 ```
 
 Regole per chi modifica:

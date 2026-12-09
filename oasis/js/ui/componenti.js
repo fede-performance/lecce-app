@@ -2,6 +2,7 @@
 import { t } from '../core/i18n.js';
 import { esc } from '../core/format.js';
 import { ICONE } from './icone.js';
+import { eDemo } from '../data/servizio.js';
 
 // Etichetta di stato: SOLO qui si usano verde / giallo / rosso. Sempre con icona o testo, mai solo colore.
 export function stato(tipo) {
@@ -42,6 +43,7 @@ export function errore(e) {
 }
 
 export function avvisoDemo(testo) {
+  if (!eDemo()) return '';   // con i dati reali le note della demo non compaiono
   return `<p class="nota-demo"><span class="bollino-mini">${esc(t('demo_bollino'))}</span>${esc(testo)}</p>`;
 }
 

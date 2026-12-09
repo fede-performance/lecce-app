@@ -4,6 +4,7 @@
 import { oggiIso, oraAdesso } from '../../core/format.js';
 import { memoria } from '../../core/store.js';
 import { PROFILO_DEMO, creaEventi, creaGps, creaVald, creaAvvisi, creaProgrammi, AVVISI_GIA_LETTI } from './dati-demo.js';
+import { registraMorning, registraRpe, statoAtleta, morningDaCorreggere } from '../../questionari/archivio-demo.js';
 
 const attesa = (v) => new Promise(r => setTimeout(() => r(structuredClone(v)), 60));
 const SCADENZA_MORNING = '08:45';
@@ -19,29 +20,29 @@ export function creaServizioDemo() {
     return cache;
   };
   const letti = () => memoria.leggi('demo_letti', null) ?? [...AVVISI_GIA_LETTI];
-  const risposta = (tipo) => {
-    const r = memoria.leggi('demo_' + tipo, null);
-    return r && r.data === oggiIso() ? r : null;
-  };
 
   return {
     profilo: () => attesa(PROFILO_DEMO),
 
     oggi() {
       const { oggi, eventi } = base();
-      const diOggi = eventi.filter(e => e.data === oggi);
-      const riposo = diOggi.some(e => e.tipo === 'riposo');
-      const seduta = diOggi.find(e => ['allenamento', 'recupero', 'gara'].includes(e.tipo) && e.ora);
-      const m = risposta('morning'), r = risposta('rpe');
-      const piu = (ora, min) => { const [h, mm] = ora.split(':').map(Number); const t = h * 60 + mm + min; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
-      const durata = seduta?.tipo === 'gara' ? 120 : 90;
+      const riposo = eventi.some(e => e.data === oggi && e.tipo === 'riposo');
+      const st = statoAtleta(PROFILO_DEMO.id);
+      // per «Oggi» basta la prima seduta ancora da compilare (o l'ultima, se sono tutte compilate)
+      const voce = st.sedute.find(x => x.stato !== 'compilata') || st.sedute[st.sedute.length - 1];
       return attesa({
         data: oggi,
-        morning: { previsto: !riposo, scadenza: riposo ? null : SCADENZA_MORNING, compilato: !!m, ora: m?.ora ?? null, readiness: m?.readiness ?? null },
-        rpe: seduta
-          ? { previsto: true, apertura: piu(seduta.ora, durata), scadenza: piu(seduta.ora, durata + 120), compilato: !!r, ora: r?.ora ?? null }
+        morning: { previsto: !riposo, scadenza: riposo ? null : SCADENZA_MORNING, ...st.morning },
+        rpe: voce
+          ? { previsto: true, apertura: voce.seduta.apertura, scadenza: voce.seduta.scadenza, compilato: voce.stato === 'compilata', ora: voce.ora_invio }
           : { previsto: false, apertura: null, scadenza: null, compilato: false, ora: null },
       });
+    },
+
+    // Sedute di oggi con lo stato dell'RPE: il giocatore non sceglie la seduta, la decide l'orario (o lo sblocco dello staff).
+    rpeContesto() {
+      const st = statoAtleta(PROFILO_DEMO.id);
+      return attesa({ data: oggiIso(), ora: oraAdesso(), sedute: st.sedute });
     },
 
     eventi(dal, al) {
@@ -68,18 +69,18 @@ export function creaServizioDemo() {
     gps: () => attesa(base().gps),
     vald: () => attesa(base().vald),
 
-    // Questionari: restano su questo dispositivo fino a domani. Nessun invio.
-    inviaMorning(risposte) {
-      if (risposta('morning')) return Promise.reject(Object.assign(new Error('già inviato'), { codice: 'GIA_INVIATO' }));
-      const voci = ['sonno', 'recupero', 'indolenzimento', 'trauma', 'motivazione'];
-      const readiness = voci.reduce((s, k) => s + Number(risposte[k] || 0), 0) * 4;
-      memoria.scrivi('demo_morning', { data: oggiIso(), ora: oraAdesso(), readiness });
-      return attesa({ readiness });
+    // Questionari: archivio demo su questo browser (oasis_demo_archivio). Nessun invio.
+    // All'atleta tornano SOLO esito e readiness: niente zone, niente storico dei sintomi.
+    // correzione = nuova versione del Morning di oggi (la precedente resta salvata, non si cancella).
+    inviaMorning(risposte, zone = [], { correzione = false } = {}) {
+      try { const r = registraMorning(PROFILO_DEMO.id, risposte, zone, { correzione }); return attesa({ readiness: r.readiness, invio: r.questionario.revisione }); }
+      catch (e) { return Promise.reject(e); }
     },
-    inviaRpe(valore) {
-      if (risposta('rpe')) return Promise.reject(Object.assign(new Error('già inviato'), { codice: 'GIA_INVIATO' }));
-      memoria.scrivi('demo_rpe', { data: oggiIso(), ora: oraAdesso(), valore });
-      return attesa(true);
+    // Solo per correggere: le risposte dell'ultimo invio di OGGI dell'atleta stesso (mai i giorni passati).
+    morningDaCorreggere: () => attesa(morningDaCorreggere(PROFILO_DEMO.id)),
+    inviaRpe({ seduta_id, valore }) {
+      try { const r = registraRpe(PROFILO_DEMO.id, seduta_id, valore); return attesa({ valore: r.valore }); }
+      catch (e) { return Promise.reject(e); }
     },
   };
 }

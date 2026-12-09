@@ -5,9 +5,10 @@
 // - legge le chiavi dell'app attuale (lecce_c, lecce_cache, lecce_av).
 import { linguaIniziale, impostaLingua, t, lingua } from './core/i18n.js';
 import { store } from './core/store.js';
-import { fissaOggi, oggiIso } from './core/format.js';
+import { fissaOggi, fissaOra, oggiIso } from './core/format.js';
 import { avviaRouter, rottaAttuale, vai } from './core/router.js';
-import { servizio, scegliModalita } from './data/servizio.js';
+import { servizio, scegliModalita, eDemo } from './data/servizio.js';
+import { tokenPresente } from './data/real/servizio-reale.js';
 import { disegnaGuscio, segnaSezione } from './ui/guscio.js';
 import { errore, caricamento } from './ui/componenti.js';
 import { attivaGrafici } from './ui/grafici.js';
@@ -17,17 +18,19 @@ import programma from './screens/programma.js';
 import palestra from './screens/palestra.js';
 import avvisi from './screens/avvisi.js';
 import playerId from './screens/player-id.js';
-import questionario from './screens/questionario.js';
+import morning from './screens/morning.js';
+import rpe from './screens/rpe.js';
 import profilo from './screens/profilo.js';
-import accesso from './screens/accesso.js';
+import accesso, { segnalaScollegato } from './screens/accesso.js';
 import { memoria } from './core/store.js';
 
-const SCHERMATE = { oggi, programma, palestra, avvisi, id: playerId, morning: questionario, rpe: questionario, profilo, accesso };
+const SCHERMATE = { oggi, programma, palestra, avvisi, id: playerId, morning, rpe, profilo, accesso };
 const MENU = { morning: 'oggi', rpe: 'oggi', profilo: null, accesso: null };
 
-// Parametri solo per le prove: ?oggi=AAAA-MM-GG fissa il giorno, ?dati=reale prova lo scheletro dei dati veri.
+// Parametri solo per le prove: ?oggi=AAAA-MM-GG fissa il giorno, ?ora=HH:MM l'ora, ?dati=reale prova lo scheletro dei dati veri.
 const qs = new URLSearchParams(location.search);
 fissaOggi(qs.get('oggi'));
+fissaOra(qs.get('ora'));
 scegliModalita(qs.get('dati'));
 
 const radice = document.getElementById('app');
@@ -44,8 +47,10 @@ async function aggiornaNonLetti() {
 async function disegna() {
   const giro = ++disegnoInCorso;
   const rotta = rottaAttuale();
-  // la schermata di accesso DEMO compare finché non si entra nella demo (nessuna credenziale controllata)
-  if (!memoria.leggi('demo_entrato', false) && rotta.sezione !== 'accesso') return vai('accesso', [], {}, { sostituisci: true });
+  // DEMO: la schermata di accesso compare finché non si entra nella demo (nessuna credenziale controllata).
+  // REALE: si entra solo con il telefono collegato (token del dispositivo dato dal server).
+  const entrato = eDemo() ? memoria.leggi('demo_entrato', false) : tokenPresente();
+  if (!entrato && rotta.sezione !== 'accesso') return vai('accesso', [], {}, { sostituisci: true });
   const schermata = SCHERMATE[rotta.sezione];
   const ctx = { rotta, servizio: servizio(), profilo: profiloGiocatore, ridisegna: disegna, aggiornaNonLetti };
 
@@ -85,6 +90,9 @@ async function disegna() {
   pagina.removeAttribute('aria-busy');
   document.title = `${schermata.titolo ? t(schermata.titolo) + ' · ' : ''}OASIS Athlete`;
 }
+
+// il server ha rifiutato il collegamento (revocato, scaduto, atleta non attivo): si torna al codice di attivazione
+window.addEventListener('oasis:scollegato', () => { profiloGiocatore = null; segnalaScollegato(); vai('accesso', [], {}, { sostituisci: true }); });
 
 async function avvia() {
   impostaLingua(linguaIniziale());

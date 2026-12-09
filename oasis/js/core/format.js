@@ -14,10 +14,13 @@ export const giorniTra = (a, b) => Math.round((daIso(b) - daIso(a)) / 86400000);
 export const valida = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(daIso(s));
 
 // "Oggi": il giorno vero; per le prove si può fissare con ?oggi=AAAA-MM-GG nell'indirizzo.
-let oggiFisso = null;
+let oggiFisso = null, oraFissa = null;
 export function fissaOggi(iso) { oggiFisso = valida(iso) ? iso : null; }
+// ?ora=HH:MM (solo prove, insieme a ?oggi=): per vedere per esempio l'RPE con la finestra aperta
+export function fissaOra(hhmm) { oraFissa = /^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm || '') ? hhmm : null; }
 export const oggiIso = () => oggiFisso || isoDi(new Date());
 export const oraAdesso = () => {
+  if (oraFissa) return oraFissa;
   if (oggiFisso) return '09:00';            // con il giorno fissato anche l'ora è fissa: prove ripetibili
   const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };

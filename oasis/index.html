@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1A33">
 <meta name="robots" content="noindex, nofollow">
-<title>OASIS Athlete · DEMO</title>
+<!-- (09/12/2026) installazione come app a sé (separata dall'app Lecce Performance); le icone sono quelle del club -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OASIS">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>OASIS Athlete</title>
 <!--
-  OASIS ATHLETE · Fase A – fondazione frontend (sviluppo locale, solo dati dimostrativi).
+  OASIS ATHLETE · Fase A – fondazione frontend + questionari Morning, Body Map ed RPE (sviluppo locale, solo dati dimostrativi).
   Di proposito questa pagina NON collega manifest, service worker né OneSignal:
   installazione e notifiche restano quelle dell'app attuale (../index.html).
 -->
@@ -18,6 +25,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/componenti.css">
 <link rel="stylesheet" href="css/schermate.css">
+<link rel="stylesheet" href="css/questionari.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
