@@ -129,6 +129,10 @@ export const TIPI_EVENTO = ['allenamento', 'gara', 'recupero', 'palestra', 'ripo
 export const RUOLI = ['DC', 'EST', 'CC', 'ATe', 'ATc', 'POR'];
 export const CATEGORIE_AVVISO = ['organizzazione', 'allenamento', 'gara', 'promemoria', 'palestra'];
 export const TEST_VALD = ['CMJ', 'SJ', 'SLJ'];
+// Metriche GPS di una seduta (null = dato non disponibile). hsr_m = 20–25 km/h, sprint_m = oltre 25 km/h (come Performance Lab)
+export const METRICHE_SEDUTA = ['td_km', 'hsr_m', 'sprint_m', 'acc_n', 'dec_n', 'vmax_kmh', 'player_load'];
+export const METRICHE_VALD = ['altezza', 'asimmetria', 'rsi', 'forza_rel'];
+export const STATI_RADAR = ['ok', 'datato', 'campione_insufficiente', 'non_disponibile'];
 
 // Parole che non devono MAI comparire come campo di un dato mostrato all'atleta.
 const CAMPI_VIETATI = ['infortun', 'injur', 'lesion', 'diagnos', 'sanitar', 'medic', 'clinic', 'riabilit', 'rehab', 'terapi', 'fisioterap', 'rtp', 'rientro'];
@@ -164,11 +168,24 @@ export const verifica = {
   ].filter(Boolean),
   seduta: (s) => [
     !s.id && 'id', !iso(s.data) && 'data', !['allenamento', 'gara'].includes(s.tipo) && 'tipo',
-    ...['td_km', 'hsr_m', 'sprint_m', 'acc_n', 'dec_n', 'vmax_kmh', 'player_load'].filter(k => !(typeof s[k] === 'number' && s[k] >= 0)),
+    // null = «dato non disponibile» (mai sostituito con zero); un numero deve essere ≥ 0
+    ...METRICHE_SEDUTA.filter(k => !(s[k] === null || (typeof s[k] === 'number' && s[k] >= 0))),
     s.tipo === 'gara' && !(s.minuti > 0 && s.minuti <= 130) && 'minuti',
   ].filter(Boolean),
   vald: (v) => [
     !v.id && 'id', !iso(v.data) && 'data', !TEST_VALD.includes(v.test) && 'test', !numeroO(v.valore) && 'valore',
+    v.metrica !== undefined && !METRICHE_VALD.includes(v.metrica) && 'metrica',
+  ].filter(Boolean),
+  // Radar: calcolato SOLO dal server (o dalla DEMO); l'app lo disegna e basta. Mai valori dei compagni.
+  radar: (r) => [
+    typeof r.portiere !== 'boolean' && 'portiere', !Array.isArray(r.dimensioni) && 'dimensioni', !iso(r.data_calcolo) && 'data_calcolo',
+    ...(r.dimensioni || []).flatMap(d => [
+      !d.chiave && 'dimensione.chiave', !STATI_RADAR.includes(d.stato) && `${d.chiave}.stato`,
+      !(d.percentile === null || (typeof d.percentile === 'number' && d.percentile >= 0 && d.percentile <= 100)) && `${d.chiave}.percentile`,
+      d.stato === 'ok' && d.percentile === null && `${d.chiave}.percentile mancante`,
+      !numeroO(d.valore) && `${d.chiave}.valore`,
+      ...Object.keys(d).filter(k => /compagn|gruppo_valori|altri|valori_squadra/i.test(k)).map(k => `${d.chiave}.${k} vietato`),
+    ]),
   ].filter(Boolean),
 };
 
@@ -184,6 +201,6 @@ export function verificaNessunDatoSanitario(oggetto, percorso = '') {
 
 // L'interfaccia che ogni servizio dati (demo o reale) deve offrire.
 export const METODI_SERVIZIO = [
-  'profilo', 'oggi', 'eventi', 'avvisi', 'segnaAvviso', 'segnaTuttiLetti', 'programmiPalestra', 'gps', 'vald',
+  'profilo', 'oggi', 'eventi', 'avvisi', 'segnaAvviso', 'segnaTuttiLetti', 'programmiPalestra', 'gps', 'vald', 'radar',
   'inviaMorning', 'inviaRpe', 'rpeContesto', 'morningDaCorreggere',
 ];

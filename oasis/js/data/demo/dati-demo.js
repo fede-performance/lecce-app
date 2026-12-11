@@ -202,3 +202,34 @@ export function creaProgrammi(oggi) {
       ] },
   ];
 }
+
+// RADAR DEMO: stessa forma della risposta del server (GET /v1/atleta/radar), valori presi dai dati demo del giocatore,
+// percentili INVENTATI (nella demo non esistono compagni). Mostra tutti gli stati: ok, datato, campione insufficiente.
+export function creaRadar(oggi, gps, vald) {
+  const ultimo = (test, metrica) => vald.filter(v => v.test === test && v.metrica === metrica).sort((a, b) => a.data.localeCompare(b.data)).pop() || null;
+  const cmj = ultimo('CMJ', 'altezza'), slj = ultimo('SLJ', 'asimmetria');
+  const limiteVel = piuGiorni(oggi, -42);
+  const recenti = [...gps.allenamenti, ...gps.gare].filter(s => s.data >= limiteVel && s.vmax_kmh !== null);
+  const vmax = recenti.length ? Math.max(...recenti.map(s => s.vmax_kmh)) : null;
+  const base = (chiave, etichetta, unita, direzione, riferimento) => ({ chiave, etichetta, unita, direzione, riferimento, valore: null, data: null,
+    percentile: null, n_riferimento: null, stato: 'non_disponibile', motivo: 'Nessun test registrato', migliore_personale: null, precedente: null });
+  const ok = (d, valore, data, percentile, n) => ({ ...d, valore, data, percentile, n_riferimento: n, stato: 'ok', motivo: null });
+  return {
+    atleta_id: PROFILO_DEMO.id, data_calcolo: oggi, stagione_dal: (Number(oggi.slice(5, 7)) >= 7 ? oggi.slice(0, 4) : String(Number(oggi.slice(0, 4)) - 1)) + '-07-01',
+    regole: 'proposta-2026-12-10', portiere: false, demo: true,
+    nota: 'Percentile tra i compagni di movimento (per la gara: stesso ruolo). 50 = a metà del gruppo. Nessun punteggio unico.',
+    dimensioni: [
+      cmj ? ok(base('esplosivita', 'Esplosività (CMJ)', 'cm', 'alto_meglio', 'squadra'), cmj.valore, cmj.data, 64, 21) : base('esplosivita', 'Esplosività (CMJ)', 'cm', 'alto_meglio', 'squadra'),
+      { ...base('reattivita', 'Reattività (RSI modificato)', 'm/s', 'alto_meglio', 'squadra'), motivo: 'Nella demo non c\'è questo dato' },
+      { ...base('forza_relativa', 'Forza relativa (picco concentrico)', 'N/kg', 'alto_meglio', 'squadra'), motivo: 'Nella demo non c\'è questo dato' },
+      slj ? { ...base('simmetria', 'Simmetria (SLJ)', '%', 'basso_meglio', 'squadra'), valore: Math.abs(slj.valore), data: slj.data, stato: giorniFa(slj.data, oggi) > 60 ? 'datato' : 'ok',
+        percentile: giorniFa(slj.data, oggi) > 60 ? null : 41, n_riferimento: giorniFa(slj.data, oggi) > 60 ? null : 19,
+        motivo: giorniFa(slj.data, oggi) > 60 ? 'Ultimo test di oltre 60 giorni: escluso dal confronto con i compagni' : null } : base('simmetria', 'Simmetria (SLJ)', '%', 'basso_meglio', 'squadra'),
+      vmax !== null ? ok(base('velocita_massima', 'Velocità massima (6 settimane)', 'km/h', 'alto_meglio', 'squadra'), vmax, null, 72, 22) : base('velocita_massima', 'Velocità massima (6 settimane)', 'km/h', 'alto_meglio', 'squadra'),
+      ok(base('alta_intensita_gara', 'Corsa oltre 20 km/h in gara', 'm/min', 'alto_meglio', 'ruolo'), 8.4, null, 57, 9),
+      { ...base('sprint_gara', 'Corsa oltre 25 km/h in gara', 'm/min', 'alto_meglio', 'ruolo'), stato: 'campione_insufficiente', n_riferimento: 5,
+        motivo: 'Compagni di ruolo con almeno 3 gare: 5, servono almeno 8' },
+    ],
+  };
+}
+const giorniFa = (data, oggi) => giorniTra(data, oggi);

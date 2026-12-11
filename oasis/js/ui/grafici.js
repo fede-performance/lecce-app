@@ -101,3 +101,34 @@ export function attivaGrafici(radice) {
     b.innerHTML = mostraTabella ? ICONE.grafico : ICONE.tabella;
   });
 }
+
+// RADAR (percentili 0–100, calcolati dal server). Una sola serie → niente legenda.
+// Ogni dimensione è una «lancetta» dal centro al percentile: le dimensioni senza dato restano vuote (n.d.),
+// MAI unite in un poligono che farebbe sembrare completo un profilo che non lo è. Anello di 50 = metà del gruppo.
+// dimensioni: [{chiave, nome, percentile|null, valore, unita, stato, statoTesto}]
+export function graficoRadar({ id, titolo, dimensioni }) {
+  if (!dimensioni.length) return '';
+  const L = 360, A = 300, CX = L / 2, CY = A / 2 + 4, R = 98, n = dimensioni.length;
+  const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  const P = (i, v) => [CX + Math.cos(ang(i)) * R * v / 100, CY + Math.sin(ang(i)) * R * v / 100];
+  const anelli = [25, 50, 75, 100].map(v => `<circle class="${v === 50 ? 'g-griglia g-meta' : 'g-griglia'}" cx="${CX}" cy="${CY}" r="${R * v / 100}" fill="none"/>`).join('')
+    + `<text class="g-asse" x="${CX + 4}" y="${CY - R * 0.5 + 12}">50</text><text class="g-asse" x="${CX + 4}" y="${CY - R + 12}">100</text>`;
+  const assi = dimensioni.map((d, i) => { const [x, y] = P(i, 100); return `<line class="g-griglia" x1="${CX}" y1="${CY}" x2="${x}" y2="${y}"/>`; }).join('');
+  const segni = dimensioni.map((d, i) => {
+    const [lx, ly] = P(i, 118);
+    const ancora = Math.abs(lx - CX) < 8 ? 'middle' : lx > CX ? 'start' : 'end';
+    const ok = d.percentile !== null && d.percentile !== undefined;
+    const valore = ok ? `${numero(d.percentile, 0)}°` : 'n.d.';
+    const tip = `${d.nome}: ${ok ? t('radar_percentile_tip', { p: numero(d.percentile, 0) }) : d.statoTesto}${d.valore !== null && d.valore !== undefined ? ` · ${numero(d.valore, 1)} ${d.unita}` : ''}`;
+    const [px, py] = ok ? P(i, Math.max(d.percentile, 2)) : [CX, CY];
+    const [zx, zy] = P(i, 60);
+    return `${ok ? `<line class="g-linea" x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="var(--serie-1)"/><circle class="g-punto" cx="${px}" cy="${py}" r="5" fill="var(--serie-1)"/>` : ''}
+      <text class="g-asse g-radar-nome${ok ? '' : ' g-nd'}" x="${lx}" y="${ly}" text-anchor="${ancora}">${esc(d.breve || d.nome)}</text>
+      <text class="g-valore${ok ? '' : ' g-nd'}" x="${lx}" y="${ly + 14}" text-anchor="${ancora}">${esc(valore)}</text>
+      <circle class="g-zona" cx="${zx}" cy="${zy}" r="34" data-tip="${esc(tip)}"/>`;
+  }).join('');
+  const svg = `<svg viewBox="0 0 ${L} ${A + 16}" role="img" aria-label="${esc(t('grafico_di', { titolo }))}">${anelli}${assi}${segni}</svg>`;
+  const righe = dimensioni.map(d => [esc(d.nome), d.percentile !== null && d.percentile !== undefined ? `${numero(d.percentile, 0)}°` : esc(d.statoTesto),
+    d.valore !== null && d.valore !== undefined ? `${numero(d.valore, 1)} ${esc(d.unita)}` : '—']);
+  return cornice({ id, titolo, svg, righe, intestazioni: [t('radar_dimensione'), t('radar_percentile'), t('radar_valore')] });
+}

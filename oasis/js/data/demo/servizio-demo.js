@@ -3,7 +3,7 @@
 // solo in questo browser (chiavi oasis_demo_…), e si cancellano da «Il mio profilo».
 import { oggiIso, oraAdesso } from '../../core/format.js';
 import { memoria } from '../../core/store.js';
-import { PROFILO_DEMO, creaEventi, creaGps, creaVald, creaAvvisi, creaProgrammi, AVVISI_GIA_LETTI } from './dati-demo.js';
+import { PROFILO_DEMO, creaEventi, creaGps, creaVald, creaAvvisi, creaProgrammi, creaRadar, AVVISI_GIA_LETTI } from './dati-demo.js';
 import { registraMorning, registraRpe, statoAtleta, morningDaCorreggere } from '../../questionari/archivio-demo.js';
 
 const attesa = (v) => new Promise(r => setTimeout(() => r(structuredClone(v)), 60));
@@ -68,6 +68,7 @@ export function creaServizioDemo() {
     programmiPalestra: () => attesa(base().programmi),
     gps: () => attesa(base().gps),
     vald: () => attesa(base().vald),
+    radar: () => { const b = base(); return attesa(creaRadar(b.oggi, b.gps, b.vald)); },
 
     // Questionari: archivio demo su questo browser (oasis_demo_archivio). Nessun invio.
     // All'atleta tornano SOLO esito e readiness: niente zone, niente storico dei sintomi.

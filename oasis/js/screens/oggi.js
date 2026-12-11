@@ -1,10 +1,34 @@
-// OGGI: saluto, Morning, RPE, prossimo impegno, avvisi importanti, accesso rapido.
+// OGGI: saluto, Morning, RPE, prossimo impegno, avvisi importanti, i tuoi numeri (dati sportivi e radar), accesso rapido.
 import { t, tl } from '../core/i18n.js';
-import { esc, oggiIso, oraAdesso, dataLunga, giornoSett, dataBreve, piuGiorni } from '../core/format.js';
+import { esc, oggiIso, oraAdesso, dataLunga, giornoSett, dataBreve, dataCompleta, piuGiorni, numero, differenza } from '../core/format.js';
 import { stato, riquadro, avvisoDemo } from '../ui/componenti.js';
 import { ICONE } from '../ui/icone.js';
 import { SEZIONI } from '../ui/guscio.js';
 import { etichettaTipo } from './programma.js';
+import { graficoBarre } from '../ui/grafici.js';
+
+const c = (v) => v !== null && v !== undefined && Number.isFinite(v);
+const val = (v, dec, u) => (c(v) ? `${numero(v, dec)}<small>${esc(u)}</small>` : `<span class="muto">${esc(t('dato_non_disponibile'))}</span>`);
+// «I tuoi numeri»: solo dati del giocatore, già calcolati dal server (nessun confronto con i compagni oltre al percentile del radar)
+function iTuoiNumeri(gps, vald, radar) {
+  if (!gps) return `<p class="muto">${esc(t('oggi_sport_errore'))}</p>`;
+  const perData = (a, b) => (a.data + (a.sessione || '')).localeCompare(b.data + (b.sessione || ''));
+  const s = [...gps.allenamenti].sort(perData).pop(), g = [...gps.gare].sort(perData).pop();
+  const cmj = (vald || []).filter(x => x.test === 'CMJ' && (x.metrica || 'altezza') === 'altezza' && c(x.valore)).sort((a, b) => a.data.localeCompare(b.data));
+  const u = cmj[cmj.length - 1], pr = cmj[cmj.length - 2];
+  const scheda = (titolo, corpo, link) => `<a class="numero-scheda" href="${link}"><span class="ind-etichetta">${esc(titolo)}</span>${corpo}</a>`;
+  const nOk = radar && !radar.portiere ? radar.dimensioni.filter(d => d.stato === 'ok').length : 0;
+  const schede = [
+    scheda(t('oggi_ultima_seduta'), s ? `<span class="ind-valore">${val(s.td_km, 2, t('u_km'))}</span><span class="ind-sotto">${esc(dataBreve(s.data))}${s.md ? ' · ' + esc(s.md) : ''} · ${esc(t('m_hsr_breve'))} ${c(s.hsr_m) ? numero(s.hsr_m, 0) + ' m' : '—'}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=allenamento'),
+    scheda(t('oggi_ultima_gara'), g ? `<span class="ind-valore">${val(g.td_km, 2, t('u_km'))}</span><span class="ind-sotto">${esc(dataBreve(g.data))} · ${esc(g.gara ? tl(g.gara) : t('gara_senza_nome'))}${c(g.minuti) ? ' · ' + numero(g.minuti, 0) + '′' : ''}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=gare'),
+    scheda(t('oggi_ultimo_cmj'), u ? `<span class="ind-valore">${val(u.valore, 1, t('u_cm'))}</span><span class="ind-sotto">${esc(dataCompleta(u.data))}${pr ? ' · ' + esc(t('oggi_cmj_diff', { d: differenza(u.valore - pr.valore, 1) })) : ''}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=vald'),
+    scheda(t('oggi_radar'), radar ? (radar.portiere ? `<span class="ind-sotto">${esc(t('oggi_radar_portiere'))}</span>` : `<span class="ind-valore">${nOk}<small>/ ${radar.dimensioni.length}</small></span><span class="ind-sotto">${esc(t('oggi_radar_dim', { n: nOk, tot: radar.dimensioni.length }))}</span>`) : `<span class="muto">${esc(t('dato_non_disponibile'))}</span>`, '#/id?vista=radar'),
+  ].join('');
+  const recenti = [...gps.allenamenti, ...gps.gare].sort(perData).slice(-8).filter(x => c(x.td_km));
+  const trend = recenti.length >= 2 ? graficoBarre({ id: 'oggi-td', titolo: t('oggi_andamento_td'), unita: t('u_km'), decimali: 1,
+    punti: recenti.map(x => ({ etichetta: dataBreve(x.data), dettaglio: x.tipo === 'gara' ? (x.gara ? tl(x.gara) : t('gara_senza_nome')) : (x.md || ''), valore: x.td_km })) }) : '';
+  return `<div class="numeri-schede">${schede}</div>${trend}`;
+}
 
 function statoMorning(m, ora) {
   if (!m.previsto) return 'no';
@@ -22,7 +46,9 @@ export default {
   titolo: 'n_oggi',
   async disegna({ servizio, profilo }) {
     const oggi = oggiIso(), ora = oraAdesso();
-    const [st, eventi, avvisi] = await Promise.all([servizio.oggi(), servizio.eventi(oggi, piuGiorni(oggi, 21)), servizio.avvisi()]);
+    // i dati sportivi non devono bloccare la pagina: se non rispondono, il riquadro lo dice e il resto funziona
+    const [st, eventi, avvisi, gps, vald, radar] = await Promise.all([servizio.oggi(), servizio.eventi(oggi, piuGiorni(oggi, 21)), servizio.avvisi(),
+      servizio.gps().catch(() => null), servizio.vald().catch(() => null), servizio.radar().catch(() => null)]);
     const diOggi = eventi.filter(e => e.data === oggi);
     const md = diOggi.find(e => e.md)?.md;
     const prossimo = eventi.find(e => e.tipo !== 'riposo' && (e.data > oggi || (e.data === oggi && (e.ora || '99:99') >= ora)));
@@ -78,6 +104,7 @@ export default {
       ${rpe}
       ${riquadro({ titolo: t('prossimo_impegno'), corpo: imp, azione: `<a class="link" href="#/programma">${esc(t('vedi_programma'))}</a>` })}
       ${riquadro({ titolo: t('avvisi_importanti'), corpo: avv, azione: `<a class="link" href="#/avvisi">${esc(t('vedi_avvisi'))}</a>` })}
+      ${riquadro({ titolo: t('oggi_numeri_titolo'), classe: 'intera', corpo: iTuoiNumeri(gps, vald, radar), azione: `<a class="link" href="#/id">${esc(t('oggi_vedi_id'))}</a>` })}
       ${riquadro({ titolo: t('accesso_rapido'), classe: 'intera', corpo: rapido })}
       <div class="intera">${avvisoDemo(t('oggi_demo_nota'))}</div>
     </div>`;

@@ -250,3 +250,35 @@
 .avviso-accesso svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
 .accesso-scheda .btn-secondario[disabled] { opacity: .55; }
 .accesso-piede { color: var(--testo-menu-2); font-size: 12.5px; text-align: center; margin: 0; }
+
+/* ── Dati sportivi e radar (fase 11, 11/12/2026) ─────────────────────────────── */
+.numeri-schede { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+@media (min-width: 760px) { .numeri-schede { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.numero-scheda { display: flex; flex-direction: column; gap: 2px; background: var(--sfondo); border-radius: var(--r-ctrl); padding: var(--s3);
+  color: var(--testo); text-decoration: none; min-width: 0; min-height: 88px; }
+.numero-scheda:hover { background: var(--cyan-chiaro); }
+.numero-scheda:focus-visible { outline: 3px solid var(--cyan-scuro); outline-offset: 2px; }
+.numero-scheda .ind-valore { font-family: var(--font-titoli); font-size: 22px; font-weight: 700; }
+.numero-scheda .ind-valore small { font-family: var(--font-testo); font-size: 12px; font-weight: 600; color: var(--testo-2); margin-left: 3px; }
+
+.radar-provvisorio { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s3); padding: var(--s2) var(--s3);
+  background: var(--giallo-chiaro); color: var(--giallo-testo); border-radius: var(--r-ctrl); font-size: 13px; }
+.radar-provvisorio svg { width: 16px; height: 16px; flex: none; }
+.grafico[data-grafico="radar"] svg { max-width: 420px; margin: 0 auto; display: block; }
+.g-meta { stroke: #C9D1DD; stroke-dasharray: 3 3; }
+.g-nd { fill: #8FA3C0; }
+.g-radar-nome { font-weight: 600; fill: var(--testo); }
+.g-radar-nome.g-nd { fill: var(--testo-2); font-weight: 500; }
+.radar-lista, .radar-limiti { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s2); }
+.radar-voce { padding: var(--s3); border-radius: var(--r-ctrl); background: var(--sfondo); border-left: 4px solid var(--serie-1); }
+.radar-voce p { margin: 4px 0 0; font-size: 13.5px; }
+.radar-voce:not(.stato-radar-ok) { border-left-color: #C9D1DD; }
+.etichetta-radar { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: var(--r-pill); background: #EEF1F6; color: var(--testo-2); margin-left: 4px; }
+.stato-radar-ok .etichetta-radar { background: #E5EDF9; color: var(--serie-1); }
+.radar-limiti li { font-size: 13.5px; padding-left: 14px; position: relative; }
+.radar-limiti li::before { content: '–'; position: absolute; left: 0; color: var(--testo-2); }
+.riga-fonte { line-height: 1.6; }
+.dato-vecchio { color: var(--giallo-testo); }
+/* le 4 viste di My Player ID: sul telefono 2 × 2, tutte visibili senza scorrere di lato */
+.player-id > .intera > .selettore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+@media (min-width: 640px) { .player-id > .intera > .selettore { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

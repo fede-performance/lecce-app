@@ -4,7 +4,8 @@ import it from '../js/core/strings/it.js';
 import en from '../js/core/strings/en.js';
 import { verifica, verificaNessunDatoSanitario, METODI_SERVIZIO } from '../js/data/contratti.js';
 import { creaServizioDemo } from '../js/data/demo/servizio-demo.js';
-import { creaServizioReale } from '../js/data/real/servizio-reale.js';
+import { creaServizioReale, daSportASedute, daSaltiAVald } from '../js/data/real/servizio-reale.js';
+import playerId, { vistaRadar } from '../js/screens/player-id.js';
 import { fissaOggi, fissaOra, piuGiorni, lunediDi } from '../js/core/format.js';
 import { MORNING, readiness, morningCompleto, SCALA_RPE, valoreRpeAmmesso, RPE_ETICHETTE } from '../js/questionari/definizioni.js';
 import { ZONE, FORME, REGIONI, CATEGORIE, SEGMENTI, LIVELLI, DISTRETTI, SAGOMA_PATH, VERSIONE_BODYMAP, VALORE_NESSUNA_ZONA, ALIAS_STORICI, SEPARATORE_STORICO, NOMI_BRIEF, ESEMPI_CALCIO,
@@ -431,6 +432,64 @@ async function esegui() {
 
   if (copiaArchivio === null) localStorage.removeItem('oasis_demo_archivio'); else localStorage.setItem('oasis_demo_archivio', copiaArchivio);
   fissaOra(null); fissaOggi(null);
+
+  // 8. DATI SPORTIVI E RADAR (fase 11, 11/12/2026) -------------------------------------------------------
+  // 8a. contratto: null = «dato non disponibile» (accettato), mai valori negativi o testo
+  const sedBase = { id: 'x', data: '2026-12-01', tipo: 'allenamento', td_km: 5, hsr_m: 300, sprint_m: 80, acc_n: 40, dec_n: 38, vmax_kmh: 30, player_load: 500 };
+  prova('Contratto seduta: null accettato come «non disponibile»', !verifica.seduta({ ...sedBase, player_load: null, hsr_m: null }).length);
+  prova('Contratto seduta: negativo, testo o campo assente rifiutati', verifica.seduta({ ...sedBase, acc_n: -1 }).length && verifica.seduta({ ...sedBase, td_km: '5' }).length
+    && verifica.seduta((({ player_load, ...r }) => r)(sedBase)).length);
+  // 8b. adattatore reale: dalla risposta del server (forma di GET /v1/atleta/sport) alle schermate, senza calcoli né zeri inventati
+  const rispostaServer = { dal: '2026-11-01', al: '2026-12-10', aggiornamento: { gps: { ultima_importazione: '2026-12-10', stato: 'aggiornato' }, salti: { ultima_importazione: null, stato: 'nessun_dato' }, giorni_soglia: 7 },
+    metriche: { gps: [], gps_assenti: [], salti: [] },
+    gps: [
+      { data: '2026-12-08', sessione: 'AM', tipo: 'allenamento', ufficiale: false, minuti: 75, distanza_m: 5612, d20_m: 420, d25_m: 90, d2025_m: 330, acc: 40, dec: 38, vmax_kmh: 30.5, player_load: null, md: 'MD-3', gara: null },
+      { data: '2026-12-07', sessione: 'G', tipo: 'gara', ufficiale: true, minuti: 92, distanza_m: 10450, d20_m: 800, d25_m: 210, d2025_m: 590, acc: 70, dec: 66, vmax_kmh: 33.1, player_load: 990, md: 'MD', gara: 'Squadra Demo B (casa)' },
+    ],
+    salti: [
+      { data: '2026-12-02', test: 'CMJ', metrica: 'altezza_cm', valore: 38.4 }, { data: '2026-12-02', test: 'CMJ', metrica: 'rsi_mod', valore: 0.46 },
+      { data: '2026-12-02', test: 'SLJ', metrica: 'asimmetria_pct', valore: -6.2 }, { data: '2026-12-02', test: 'CMJ', metrica: 'sconosciuta', valore: 1 },
+    ] };
+  const sedR = daSportASedute(rispostaServer), valdR = daSaltiAVald(rispostaServer);
+  const tutteR = [...sedR.allenamenti, ...sedR.gare];
+  prova('Adattatore GPS: allenamenti e gare separati, conformi al contratto', sedR.allenamenti.length === 1 && sedR.gare.length === 1 && tutteR.every(x => !verifica.seduta(x).length), tutteR.flatMap(verifica.seduta).join());
+  prova('Adattatore GPS: km = metri / 1000; HSR = 20–25 km/h; Sprint = oltre 25 km/h', sedR.allenamenti[0].td_km === 5.61 && sedR.allenamenti[0].hsr_m === 330 && sedR.allenamenti[0].sprint_m === 90 && sedR.allenamenti[0].d20_m === 420);
+  prova('Adattatore GPS: Player Load mancante resta null (mai zero)', sedR.allenamenti[0].player_load === null && sedR.gare[0].player_load === 990);
+  prova('Adattatore GPS: stato di aggiornamento e fonte passati alla schermata', sedR.aggiornamento.gps.stato === 'aggiornato' && sedR.fonte === 'oasis');
+  prova('Adattatore salti: metriche note con la loro unità, sconosciute scartate', valdR.length === 3 && valdR.every(v => !verifica.vald(v).length)
+    && valdR.find(v => v.metrica === 'rsi').unita === 'm/s' && valdR.find(v => v.metrica === 'asimmetria').unita === '%', JSON.stringify(valdR));
+  prova('Adattatori: nessun identificativo di atleta nei dati della schermata', !JSON.stringify({ sedR, valdR }).includes('atleta_id'));
+  // 8c. radar demo: stessa forma del server, tutti gli stati, nessun dato dei compagni né sanitario
+  for (const giorno of ['2026-12-10', '2027-01-01']) {
+    fissaOggi(giorno);
+    const r = await creaServizioDemo().radar();
+    prova(`[${giorno}] Radar demo conforme al contratto`, !verifica.radar(r).length, verifica.radar(r).join());
+    prova(`[${giorno}] Radar demo: nessun campo sanitario`, !verificaNessunDatoSanitario(r).length);
+    prova(`[${giorno}] Radar demo: 7 dimensioni, nessuna aerobica`, r.dimensioni.length === 7 && !JSON.stringify(r).match(/aerob|yo-?yo|vo2/i));
+  }
+  prova('Contratto radar: valori dei compagni vietati', verifica.radar({ portiere: false, data_calcolo: '2026-12-10', dimensioni: [{ chiave: 'x', stato: 'ok', percentile: 50, valore: 1, valori_squadra: [1, 2] }] }).length > 0);
+  prova('Contratto radar: percentile fuori 0–100 rifiutato', verifica.radar({ portiere: false, data_calcolo: '2026-12-10', dimensioni: [{ chiave: 'x', stato: 'ok', percentile: 140, valore: 1 }] }).length > 0);
+  // 8d. disegno: il radar non ricalcola nulla, dice «provvisorio», mostra n.d. per gli stati non ok, portiere a parte
+  const dimProva = (chiave, stato, percentile, valore) => ({ chiave, etichetta: chiave, unita: 'cm', direzione: 'alto_meglio', riferimento: 'squadra', valore, data: '2026-12-01', percentile, n_riferimento: stato === 'ok' ? 12 : null,
+    stato, motivo: null, migliore_personale: null, precedente: null });
+  const htmlR = vistaRadar({ portiere: false, data_calcolo: '2026-12-10', dimensioni: [dimProva('esplosivita', 'ok', 37, 38.4), dimProva('reattivita', 'datato', null, 0.4), dimProva('velocita_massima', 'campione_insufficiente', null, 31)] });
+  prova('Radar: etichetta «Radar provvisorio – in attesa di validazione dello Staff»', htmlR.includes('Radar provvisorio – in attesa di validazione dello Staff'));
+  prova('Radar: il percentile mostrato è quello del server (37°), nessun ricalcolo', htmlR.includes('37°') && htmlR.includes('tra 12 compagni'));
+  prova('Radar: le dimensioni senza confronto restano «n.d.», con il motivo', (htmlR.match(/n\.d\./g) || []).length >= 2 && htmlR.includes('più di 60 giorni'));
+  prova('Radar: spiegati i limiti (campione minimo, nessuna dimensione aerobica)', htmlR.includes('almeno 8 giocatori') && htmlR.includes('aerobic'));
+  prova('Radar del portiere: messaggio, nessun grafico', (() => { const h = vistaRadar({ portiere: true, data_calcolo: '2026-12-10', dimensioni: [] }); return h.includes('portieri') && !h.includes('data-grafico="radar"'); })());
+  // 8e. schermata con dati mancanti: «—», mai «0»
+  fissaOggi('2026-12-10');
+  const servizioNull = { profilo: async () => ({ id: 'P', nome: 'Demo', cognome: 'Prova', numero: null, ruolo: 'CC', nascita: null, altezza_cm: null, peso_kg: null, lingua: 'it' }),
+    gps: async () => ({ ...sedR, allenamenti: [{ ...sedR.allenamenti[0], acc_n: null, dec_n: null, vmax_kmh: null }] }), vald: async () => valdR, radar: async () => null };
+  const htmlId = await playerId.disegna({ rotta: { parametri: {} }, servizio: servizioNull, profilo: null });
+  const indic = [...htmlId.matchAll(/<span class="ind-etichetta">([^<]*)<\/span><span class="ind-valore">([^<]*)</g)].map(m => [m[1], m[2]]);
+  const pl = indic.find(([e]) => e === 'Player Load'), acc = indic.find(([e]) => e === 'Accelerazioni');
+  prova('Player ID: Player Load e accelerazioni mancanti mostrati come «—», non 0', pl && pl[1] === '—' && acc && acc[1] === '—', JSON.stringify(indic));
+  prova('Player ID: «Dato non disponibile» accanto ai valori mancanti', htmlId.includes('Dato non disponibile'));
+  prova('Player ID: fonte e aggiornamento indicati (dati reali)', htmlId.includes('ultimo caricamento il 10/12/2026') && htmlId.includes('Test di salto: nessun dato caricato'));
+  const htmlVald = await playerId.disegna({ rotta: { parametri: { vista: 'vald', test: 'SJ' } }, servizio: servizioNull, profilo: null });
+  prova('Player ID: un test mai fatto dice «Nessun test SJ registrato», nessun valore inventato', htmlVald.includes('Nessun test SJ registrato'));
 
   // 6. memoria: solo chiavi oasis_, mai quelle dell'app attuale
   prova('Memoria: nessuna chiave dell\'app attuale scritta (lecce_c, lecce_cache, lecce_av)', !['lecce_c', 'lecce_cache', 'lecce_av'].some(k => localStorage.getItem(k) !== null));

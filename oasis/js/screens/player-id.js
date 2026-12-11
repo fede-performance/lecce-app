@@ -1,10 +1,11 @@
-// MY PLAYER ID: anagrafica, GPS allenamento (seduta, settimana, mese, andamento), GPS gare, test VALD.
-// Solo dati di prestazione del giocatore: nessun dato sanitario e nessun confronto con i compagni.
+// MY PLAYER ID: anagrafica, GPS allenamento (seduta, settimana, mese, andamento), GPS gare, test VALD, radar.
+// Solo dati di prestazione del giocatore: nessun dato sanitario e nessun valore dei compagni (il radar dà solo
+// il percentile, calcolato dal server). Un dato mancante resta «non disponibile»: mai zero, mai stimato.
 import { t, tl } from '../core/i18n.js';
 import { esc, oggiIso, numero, differenza, percentuale, dataBreve, dataCompleta, dataMedia, giornoSett, lunediDi, piuGiorni,
-  meseAnno, meseBreve } from '../core/format.js';
+  meseAnno, meseBreve, giorniTra } from '../core/format.js';
 import { selettore, indicatore, riquadro, vuoto, avvisoDemo } from '../ui/componenti.js';
-import { graficoBarre, graficoLinea } from '../ui/grafici.js';
+import { graficoBarre, graficoLinea, graficoRadar } from '../ui/grafici.js';
 import { ICONE } from '../ui/icone.js';
 import { vai } from '../core/router.js';
 
@@ -19,17 +20,29 @@ const METRICHE = [
 ];
 const metrica = (k) => METRICHE.find(m => m.k === k) || METRICHE[0];
 const unita = (m) => (m.u ? t(m.u) : '');
-const media = (lista, k) => (lista.length ? lista.reduce((s, x) => s + x[k], 0) / lista.length : null);
+const c = (v) => v !== null && v !== undefined && Number.isFinite(v);
+const media = (lista, k) => { const v = lista.map(x => x[k]).filter(c); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
+// Somme e massimi SOLO sui valori presenti. Se in una seduta manca il dato, il totale del periodo è «parziale»
+// (lo si dice accanto al numero) e non si confronta con un periodo completo come se fosse uguale.
 function totali(sedute) {
-  const o = { n: sedute.length };
-  METRICHE.forEach(m => { o[m.k] = sedute.length ? (m.massimo ? Math.max(...sedute.map(s => s[m.k])) : sedute.reduce((a, s) => a + s[m.k], 0)) : null; });
+  const o = { n: sedute.length, parziale: {} };
+  METRICHE.forEach(m => {
+    const v = sedute.map(s => s[m.k]).filter(c);
+    o[m.k] = v.length ? (m.massimo ? Math.max(...v) : v.reduce((a, x) => a + x, 0)) : null;
+    o.parziale[m.k] = v.length > 0 && v.length < sedute.length;
+  });
   return o;
 }
 const variazione = (ora, prima, testo) => {
-  const p = percentuale(ora, prima);
+  if (!c(ora)) return esc(t('dato_non_disponibile'));
+  const p = c(prima) ? percentuale(ora, prima) : null;
   return p === null ? esc(t('vs_nessun_confronto')) : `<b>${differenza(p, 0)}%</b> ${esc(testo)}`;
 };
+const valoreO = (v, dec) => (c(v) ? numero(v, dec) : '—');
+// punti dei grafici: le sedute senza quel dato si tolgono (non diventano barre a zero)
+const soloConDato = (punti) => punti.filter(p => c(p.valore));
+const graficoO = (punti, f) => (soloConDato(punti).length ? f(soloConDato(punti)) : vuoto(t('dato_non_disponibile_grafico')));
 const scegliMetrica = (attiva) => selettore('metrica', METRICHE.map(m => [m.k, m.breve]), attiva, t('scegli_metrica'));
 
 // ── anagrafica
@@ -63,11 +76,11 @@ function vistaSeduta(sedute, par) {
   const ultime = ordinate.slice(0, 10).reverse();
   return `<div class="blocco-gps">
     <label class="campo-scelta"><span>${esc(t('scegli_seduta'))}</span>
-      <select data-scegli="seduta">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? 'selected' : ''}>${esc(giornoSett(x.data))} ${esc(dataBreve(x.data))} · ${esc(x.md)}</option>`).join('')}</select></label>
-    ${riquadro({ titolo: `${t('dettaglio_seduta')} · ${dataMedia(s.data)} · ${s.md}`, classe: 'intera', corpo: `<div class="indicatori">${METRICHE.map(mm =>
-      indicatore(t(mm.nome), numero(s[mm.k], mm.dec), unita(mm), variazione(s[mm.k], media(prima, mm.k), t('vs_stesso_md', { md: s.md })))).join('')}</div>` })}
-    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoBarre({ id: 'sedute', titolo: t('per_seduta_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''), unita: unita(m), decimali: m.dec,
-      punti: ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: x.md, valore: x[m.k] })) })}` })}
+      <select data-scegli="seduta">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? 'selected' : ''}>${esc(giornoSett(x.data))} ${esc(dataBreve(x.data))}${x.md ? ' · ' + esc(x.md) : ''}${x.sessione && x.sessione !== 'AM' ? ' · ' + esc(x.sessione) : ''}</option>`).join('')}</select></label>
+    ${riquadro({ titolo: `${t('dettaglio_seduta')} · ${dataMedia(s.data)}${s.md ? ' · ' + s.md : ''}`, classe: 'intera', corpo: `<div class="indicatori">${METRICHE.map(mm =>
+      indicatore(t(mm.nome), valoreO(s[mm.k], mm.dec), c(s[mm.k]) ? unita(mm) : '', variazione(s[mm.k], media(prima, mm.k), t('vs_stesso_md', { md: s.md || '—' })))).join('')}</div>` })}
+    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoO(ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: x.md || '', valore: x[m.k] })),
+      (punti) => graficoBarre({ id: 'sedute', titolo: t('per_seduta_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''), unita: unita(m), decimali: m.dec, punti }))}` })}
   </div>`;
 }
 
@@ -95,11 +108,12 @@ function vistaPeriodo(sedute, par, tipo) {
     </div>
     ${riquadro({ classe: 'intera', corpo: `<div class="indicatori">
       ${indicatore(t('sedute_titolo'), String(tot.n), '', esc(t('solo_allenamenti_breve')))}
-      ${METRICHE.map(mm => indicatore(t(mm.nome), numero(tot[mm.k], mm.decTot ?? mm.dec), unita(mm), prec ? variazione(tot[mm.k], prec[mm.k], testo) : esc(t('vs_nessun_confronto')))).join('')}</div>
+      ${METRICHE.map(mm => indicatore(t(mm.nome), valoreO(tot[mm.k], mm.decTot ?? mm.dec), c(tot[mm.k]) ? unita(mm) : '',
+        tot.parziale[mm.k] ? esc(t('totale_parziale')) : inCorso && c(tot[mm.k]) ? esc(t(tipo === 'settimana' ? 'confronto_fine_settimana' : 'confronto_fine_mese')) : prec && !prec.parziale[mm.k] ? variazione(tot[mm.k], prec[mm.k], testo) : c(tot[mm.k]) ? esc(t('vs_nessun_confronto')) : esc(t('dato_non_disponibile')))).join('')}</div>
       <p class="piccolo muto">${esc(t('solo_allenamenti'))}</p>` })}
-    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoBarre({ id: 'periodi', titolo: t(tipo === 'settimana' ? 'per_settimana_titolo' : 'per_mese_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''),
-      unita: unita(m), decimali: m.decTot ?? m.dec,
-      punti: ultimi.map(k => ({ etichetta: tipo === 'settimana' ? dataBreve(k) : meseBreve(k + '-01'), valore: totali(gruppi[k])[m.k], parziale: k === corrente })) })}` })}
+    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoO(ultimi.map(k => ({ etichetta: tipo === 'settimana' ? dataBreve(k) : meseBreve(k + '-01'), valore: totali(gruppi[k])[m.k], parziale: k === corrente })),
+      (punti) => graficoBarre({ id: 'periodi', titolo: t(tipo === 'settimana' ? 'per_settimana_titolo' : 'per_mese_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''),
+        unita: unita(m), decimali: m.decTot ?? m.dec, punti }))}` })}
   </div>`;
 }
 
@@ -107,11 +121,12 @@ function vistaAndamento(sedute, par) {
   const m = metrica(par.metrica);
   const ultime = [...sedute].sort((a, b) => a.data.localeCompare(b.data)).slice(-20);
   if (!ultime.length) return vuoto(t('nessun_dato'));
-  return riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoLinea({ id: 'andamento', titolo: t('per_seduta_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''),
-    unita: unita(m), decimali: m.dec, punti: ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: x.md, valore: x[m.k] })) })}` });
+  return riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoO(ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: x.md || '', valore: x[m.k] })),
+    (punti) => graficoLinea({ id: 'andamento', titolo: t('per_seduta_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''), unita: unita(m), decimali: m.dec, punti }))}` });
 }
 
 // ── GPS gare
+const nomeGara = (g) => (g.gara ? tl(g.gara) : t('gara_senza_nome'));
 function vistaGare(gare, par) {
   const ordinate = [...gare].sort((a, b) => b.data.localeCompare(a.data));
   const g = ordinate.find(x => x.id === par.gara) || ordinate[0];
@@ -121,57 +136,108 @@ function vistaGare(gare, par) {
   const ultime = ordinate.slice(0, 8).reverse();
   return `<div class="blocco-gps">
     <label class="campo-scelta"><span>${esc(t('scegli_gara'))}</span>
-      <select data-scegli="gara">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? 'selected' : ''}>${esc(dataBreve(x.data))} · ${esc(tl(x.gara))}</option>`).join('')}</select></label>
-    ${riquadro({ titolo: `${tl(g.gara)} · ${dataMedia(g.data)}`, classe: 'intera', corpo: `<div class="indicatori">
-      ${indicatore(t('m_minuti'), String(g.minuti), t('u_min'), variazione(g.minuti, media(prima, 'minuti'), t('vs_3_gare')))}
-      ${METRICHE.map(mm => indicatore(t(mm.nome), numero(g[mm.k], mm.dec), unita(mm), variazione(g[mm.k], media(prima, mm.k), t('vs_3_gare')))).join('')}</div>` })}
-    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoBarre({ id: 'gare', titolo: t('per_gara_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''),
-      unita: unita(m), decimali: m.dec, punti: ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: `${tl(x.gara)} · ${t('gara_minuti', { n: x.minuti })}`, valore: x[m.k] })) })}` })}
+      <select data-scegli="gara">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? 'selected' : ''}>${esc(dataBreve(x.data))} · ${esc(nomeGara(x))}</option>`).join('')}</select></label>
+    ${riquadro({ titolo: `${nomeGara(g)} · ${dataMedia(g.data)}`, classe: 'intera', corpo: `<div class="indicatori">
+      ${indicatore(t('m_minuti'), valoreO(g.minuti, 0), c(g.minuti) ? t('u_min') : '', variazione(g.minuti, media(prima, 'minuti'), t('vs_3_gare')))}
+      ${METRICHE.map(mm => indicatore(t(mm.nome), valoreO(g[mm.k], mm.dec), c(g[mm.k]) ? unita(mm) : '', variazione(g[mm.k], media(prima, mm.k), t('vs_3_gare')))).join('')}</div>
+      ${g.ufficiale === false && 'ufficiale' in g ? `<p class="piccolo muto">${esc(t('gara_non_ufficiale'))}</p>` : ''}` })}
+    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoO(ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: `${nomeGara(x)} · ${c(x.minuti) ? t('gara_minuti', { n: numero(x.minuti, 0) }) : '—'}`, valore: x[m.k] })),
+      (punti) => graficoBarre({ id: 'gare', titolo: t('per_gara_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''), unita: unita(m), decimali: m.dec, punti }))}` })}
   </div>`;
 }
 
 // ── VALD
 const TEST = { CMJ: 'vald_cmj', SJ: 'vald_sj', SLJ: 'vald_slj' };
+const METRICHE_TEST = { altezza: { nome: 'vald_altezza', u: 'u_cm', breve: 'vald_b_altezza' }, asimmetria: { nome: 'vald_asimmetria', u: 'u_perc', breve: 'vald_b_asimmetria' },
+  rsi: { nome: 'vald_rsi', u: 'u_ms', breve: 'vald_b_rsi' }, forza_rel: { nome: 'vald_forza_rel', u: 'u_nkg', breve: 'vald_b_forza' } };
 function vistaVald(test, par) {
   const scelto = TEST[par.test] ? par.test : 'CMJ';
-  const serie = test.filter(x => x.test === scelto).sort((a, b) => a.data.localeCompare(b.data));
+  const delTest = test.filter(x => x.test === scelto && c(x.valore));
   const testata = selettore('test', Object.keys(TEST).map(k => [k, k]), scelto, t('id_tab_vald'));
-  if (!serie.length) return testata + vuoto(t('nessun_dato'));
-  const asim = serie[0].metrica === 'asimmetria';
-  const u = asim ? t('u_perc') : t('u_cm');
+  if (!delTest.length) return testata + vuoto(t('vald_mai_fatto', { test: scelto }));
+  const disponibili = Object.keys(METRICHE_TEST).filter(k => delTest.some(x => (x.metrica || 'altezza') === k));
+  const metricaScelta = disponibili.includes(par.misura) ? par.misura : disponibili[0];
+  const serie = delTest.filter(x => (x.metrica || 'altezza') === metricaScelta).sort((a, b) => a.data.localeCompare(b.data));
+  const scegliMisura = disponibili.length > 1 ? selettore('misura', disponibili.map(k => [k, t(METRICHE_TEST[k].breve)]), metricaScelta, t('scegli_metrica')) : '';
+  const asim = metricaScelta === 'asimmetria';
+  const dec = metricaScelta === 'rsi' ? 2 : 1;
+  const u = t(METRICHE_TEST[metricaScelta].u);
   const ultimo = serie[serie.length - 1], primaDi = serie[serie.length - 2];
-  const migliore = serie.reduce((b, x) => (asim ? x.valore < b.valore : x.valore > b.valore) ? x : b);
+  const migliore = serie.reduce((b, x) => (asim ? Math.abs(x.valore) < Math.abs(b.valore) : x.valore > b.valore) ? x : b);
   return `${testata}
-    ${riquadro({ titolo: t(TEST[scelto]), classe: 'intera', corpo: `<p class="muto">${esc(t(asim ? 'vald_asimmetria' : 'vald_altezza'))}</p>
+    ${scegliMisura}
+    ${riquadro({ titolo: t(TEST[scelto]), classe: 'intera', corpo: `<p class="muto">${esc(t(METRICHE_TEST[metricaScelta].nome))}</p>
       <div class="indicatori">
-        ${indicatore(t('vald_ultimo'), numero(ultimo.valore, 1), u, esc(dataCompleta(ultimo.data)) + (primaDi ? ` · <b>${differenza(ultimo.valore - primaDi.valore, 1)} ${esc(u)}</b> ${esc(t('vs_test_prima'))}` : ''))}
-        ${indicatore(t('vald_migliore'), numero(migliore.valore, 1), u, esc(dataCompleta(migliore.data)))}
-      </div>${asim ? `<p class="piccolo muto">${esc(t('vald_asimmetria_nota'))}</p>` : ''}` })}
-    ${riquadro({ classe: 'intera', corpo: graficoLinea({ id: 'vald', titolo: `${t('vald_storico')} · ${scelto} (${u})`, unita: u, decimali: 1,
+        ${indicatore(t('vald_ultimo'), numero(ultimo.valore, dec), u, esc(dataCompleta(ultimo.data)) + (primaDi ? ` · <b>${differenza(ultimo.valore - primaDi.valore, dec)} ${esc(u)}</b> ${esc(t('vs_test_prima'))}` : ''))}
+        ${indicatore(t('vald_migliore'), numero(migliore.valore, dec), u, esc(dataCompleta(migliore.data)))}
+        ${indicatore(t('vald_n_test'), String(serie.length), '', giorniTra(ultimo.data, oggiIso()) > 60 ? `<b>${esc(t('vald_datato'))}</b>` : '')}
+      </div>${asim ? `<p class="piccolo muto">${esc(t('vald_asimmetria_nota'))}</p>` : ''}
+      <p class="piccolo muto">${esc(t('vald_variazione_nota'))}</p>` })}
+    ${riquadro({ classe: 'intera', corpo: graficoLinea({ id: 'vald', titolo: `${t('vald_storico')} · ${scelto} (${u})`, unita: u, decimali: dec,
       punti: serie.map(x => ({ etichetta: dataBreve(x.data), valore: x.valore })) }) })}`;
+}
+
+// ── RADAR (calcolato dal server: qui solo disegno e spiegazioni)
+const DIM_RADAR = ['esplosivita', 'reattivita', 'forza_relativa', 'simmetria', 'velocita_massima', 'alta_intensita_gara', 'sprint_gara'];
+const statoRadarTesto = (d) => t('radar_stato_' + d.stato);
+export function vistaRadar(r) {
+  if (!r) return vuoto(t('dato_non_disponibile'));
+  const provv = `<p class="radar-provvisorio" role="note">${ICONE.lucchetto}<b>${esc(t('radar_provvisorio'))}</b></p>`;
+  if (r.portiere) return `${provv}${riquadro({ classe: 'intera', corpo: `<p>${esc(t('radar_portiere'))}</p>` })}`;
+  const dims = DIM_RADAR.map(k => r.dimensioni.find(d => d.chiave === k)).filter(Boolean)
+    .map(d => ({ ...d, nome: t('radar_' + d.chiave), breve: t('radar_b_' + d.chiave), statoTesto: statoRadarTesto(d), percentile: d.stato === 'ok' ? d.percentile : null }));
+  const nOk = dims.filter(d => d.stato === 'ok').length;
+  const voce = (d) => {
+    const dettagli = [];
+    if (c(d.valore)) dettagli.push(`${esc(t('radar_tuo_valore'))}: <b>${numero(d.valore, d.unita === 'm/s' ? 2 : 1)} ${esc(d.unita)}</b>${d.data ? ` (${esc(dataCompleta(d.data))})` : ''}`);
+    if (d.stato === 'ok') dettagli.push(esc(t(d.riferimento === 'ruolo' ? 'radar_confronto_ruolo' : 'radar_confronto_squadra', { p: numero(d.percentile, 0), n: d.n_riferimento })));
+    else dettagli.push(esc(d.stato === 'campione_insufficiente' && c(d.n_riferimento) ? t('radar_pochi', { n: d.n_riferimento }) : t('radar_motivo_' + d.stato)));
+    if (d.precedente && c(d.precedente.valore)) dettagli.push(esc(t('radar_precedente', { v: numero(d.precedente.valore, d.unita === 'm/s' ? 2 : 1), u: d.unita, data: dataBreve(d.precedente.data) })));
+    return `<li class="radar-voce stato-radar-${esc(d.stato)}"><div><b>${esc(d.nome)}</b> <span class="etichetta-radar">${esc(d.statoTesto)}</span></div>
+      <p>${dettagli.join(' · ')}</p><p class="piccolo muto">${esc(t('radar_spiega_' + d.chiave))}</p></li>`;
+  };
+  return `${provv}
+    ${riquadro({ classe: 'intera', corpo: `${graficoRadar({ id: 'radar', titolo: t('radar_titolo'), dimensioni: dims })}
+      <p class="piccolo muto">${esc(t('radar_lettura', { n: nOk, tot: dims.length }))}</p>` })}
+    ${riquadro({ titolo: t('radar_dimensioni_titolo'), classe: 'intera', corpo: `<ul class="radar-lista">${dims.map(voce).join('')}</ul>` })}
+    ${riquadro({ titolo: t('radar_limiti_titolo'), classe: 'intera', corpo: `<ul class="radar-limiti">
+      <li>${esc(t('radar_limite_percentile'))}</li><li>${esc(t('radar_limite_campione'))}</li><li>${esc(t('radar_limite_aerobico'))}</li>
+      <li>${esc(t('radar_limite_errore'))}</li><li>${esc(t('radar_calcolato_il', { data: dataCompleta(r.data_calcolo) }))}</li></ul>` })}`;
+}
+
+// Fonte e aggiornamento dei dati (solo con i dati reali: la demo ha la sua striscia)
+function rigaFonte(gps) {
+  const a = gps && gps.aggiornamento;
+  if (!a) return '';
+  const pezzo = (chiave, x) => !x || x.stato === 'nessun_dato' ? esc(t('fonte_nessun_dato', { cosa: t(chiave) }))
+    : `${esc(t('fonte_aggiornato', { cosa: t(chiave), data: dataCompleta(x.ultima_importazione) }))}${x.stato === 'non_aggiornato' ? ` <b class="dato-vecchio">${esc(t('fonte_non_aggiornato', { n: a.giorni_soglia }))}</b>` : ''}`;
+  return `<p class="intera piccolo muto riga-fonte">${pezzo('fonte_gps', a.gps)}<br>${pezzo('fonte_test', a.salti)}<br>${esc(t('fonte_origine'))}</p>`;
 }
 
 export default {
   titolo: 'n_id',
   async disegna({ rotta, servizio, profilo }) {
     const par = rotta.parametri;
-    const vista = ['allenamento', 'gare', 'vald'].includes(par.vista) ? par.vista : 'allenamento';
+    const vista = ['allenamento', 'gare', 'vald', 'radar'].includes(par.vista) ? par.vista : 'allenamento';
     const periodo = ['seduta', 'settimana', 'mese', 'andamento'].includes(par.periodo) ? par.periodo : 'seduta';
-    const [p, gps, vald] = await Promise.all([profilo ? Promise.resolve(profilo) : servizio.profilo(), servizio.gps(), servizio.vald()]);
+    const [p, gps, vald, radar] = await Promise.all([profilo ? Promise.resolve(profilo) : servizio.profilo(), servizio.gps(), servizio.vald(),
+      vista === 'radar' ? servizio.radar() : Promise.resolve(null)]);
     let corpo;
     if (vista === 'allenamento') {
       const sotto = { seduta: () => vistaSeduta(gps.allenamenti, par), settimana: () => vistaPeriodo(gps.allenamenti, par, 'settimana'),
         mese: () => vistaPeriodo(gps.allenamenti, par, 'mese'), andamento: () => vistaAndamento(gps.allenamenti, par) }[periodo]();
       corpo = `${selettore('periodo', [['seduta', t('per_seduta')], ['settimana', t('per_settimana')], ['mese', t('per_mese')], ['andamento', t('per_andamento')]], periodo, t('id_tab_allenamento'))}${sotto}`;
     } else if (vista === 'gare') corpo = vistaGare(gps.gare, par);
+    else if (vista === 'radar') corpo = vistaRadar(radar);
     else corpo = vistaVald(vald, par);
 
     return `<div class="griglia player-id">
       ${cartaIdentita(p)}
       <p class="intera nota-privacy">${ICONE.lucchetto}${esc(t('id_nota'))}</p>
-      <div class="intera">${selettore('vista', [['allenamento', t('id_tab_allenamento')], ['gare', t('id_tab_gare')], ['vald', t('id_tab_vald')]], vista, t('id_titolo'))}</div>
+      <div class="intera">${selettore('vista', [['allenamento', t('id_tab_allenamento')], ['gare', t('id_tab_gare')], ['vald', t('id_tab_vald')], ['radar', t('id_tab_radar')]], vista, t('id_titolo'))}</div>
       <div class="intera contenuto-id">${corpo}</div>
-      ${vista !== 'vald' ? `<p class="intera piccolo muto">${esc(t('gps_spiegazione'))}</p>` : ''}
+      ${vista === 'allenamento' || vista === 'gare' ? `<p class="intera piccolo muto">${esc(t('gps_spiegazione'))}</p>` : ''}
+      ${rigaFonte(gps)}
       <div class="intera">${avvisoDemo(t('demo_striscia'))}</div>
     </div>`;
   },
@@ -179,12 +245,13 @@ export default {
     const par = { ...rotta.parametri };
     const aggiorna = (nuovi) => vai('id', [], { ...par, ...nuovi }, { sostituisci: true });
     pagina.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-vista],[data-periodo],[data-metrica],[data-test],[data-periodo-id]');
+      const b = e.target.closest('[data-vista],[data-periodo],[data-metrica],[data-test],[data-misura],[data-periodo-id]');
       if (!b) return;
-      if (b.dataset.vista) return aggiorna({ vista: b.dataset.vista, metrica: '', seduta: '', gara: '', periodo_id: '' });
+      if (b.dataset.vista) return aggiorna({ vista: b.dataset.vista, metrica: '', seduta: '', gara: '', periodo_id: '', misura: '' });
       if (b.dataset.periodo) return aggiorna({ periodo: b.dataset.periodo, periodo_id: '' });
       if (b.dataset.metrica) return aggiorna({ metrica: b.dataset.metrica });
-      if (b.dataset.test) return aggiorna({ test: b.dataset.test });
+      if (b.dataset.test) return aggiorna({ test: b.dataset.test, misura: '' });
+      if (b.dataset.misura) return aggiorna({ misura: b.dataset.misura });
       if (b.dataset.periodoId) return aggiorna({ periodo_id: b.dataset.periodoId });
     });
     pagina.addEventListener('change', (e) => {

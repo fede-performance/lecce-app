@@ -45,7 +45,16 @@ Il backend dei questionari (Cloudflare Worker + D1) è in `fede-performance/perf
   o scade, l'app torna alla schermata di collegamento.
 - `?oggi=` e `?ora=` valgono anche qui, ma solo in prova locale: il Worker li accetta solo con `AMBIENTE=prova`.
 - La **DEMO resta com'era**: senza `?dati=reale` non chiama il backend. In modalità reale la targhetta in alto dice «PROVA LOCALE».
-- Restano non collegati (anche in modalità reale): GPS, VALD, palestra e avvisi, che arriveranno in fasi successive.
+- **Dall'11/12/2026 (fase 11, backend sul ramo `feature/oasis-athlete-integrazione`) sono collegati anche GPS, test VALD e radar**:
+  `servizio-reale.js` legge `GET /v1/atleta/sport` (una sola richiesta per GPS e salti, tenuta **solo in memoria** per 60 secondi) e
+  `GET /v1/atleta/radar`. Gli adattatori `daSportASedute` e `daSaltiAVald` cambiano solo nomi e unità (metri → km), senza calcoli:
+  HSR = 20–25 km/h, Sprint = oltre 25 km/h, Player Load totale. Un dato mancante resta `null` e la schermata scrive «—» e «Dato non
+  disponibile», mai 0.
+  - Il radar lo calcola **solo il server**: l'app lo disegna, con la scritta «Radar provvisorio – in attesa di validazione dello Staff».
+  - In My Player ID c'è la vista «Radar» e, sotto, la fonte e la data dell'ultimo caricamento (con «non aggiornato» oltre 7 giorni).
+  - In Oggi c'è il riquadro «I tuoi numeri».
+  - Dati sportivi DEMO: `node strumenti/avvia_locale.mjs --semina` nel backend (14 atleti fittizi).
+- Restano non collegati (anche in modalità reale): palestra e avvisi.
 
 ## Struttura
 
@@ -68,7 +77,7 @@ oasis/
 │   │   ├── contratti.js    FORMA dei dati + controlli + verifica «nessun dato sanitario»
 │   │   ├── servizio.js     sceglie demo o reale: le schermate non sanno quale c'è dietro
 │   │   ├── demo/           dati inventati, generati a partire dalla data di oggi
-│   │   └── real/           scheletro dei collegamenti futuri: oggi risponde sempre «non collegato»
+│   │   └── real/           collegamento all'API OASIS (senza indirizzo configurato risponde «non collegato», senza rete)
 │   ├── ui/                 guscio e menu, componenti, grafici SVG, icone
 │   ├── questionari/        Morning Wellness, Body Map e RPE (08/12/2026):
 │   │   ├── definizioni.js  domande, scale, icone, versioni (unica fonte dei testi dei questionari)
@@ -83,7 +92,7 @@ oasis/
 ├── staff-demo/             pagina staff DEMO: filtri, esportazione, Body Map di squadra, sblocco RPE
 ├── docs/                   QUESTIONARI.md, BODY_MAP.md, DATI_E_ESPORTAZIONE.md, SCALA_RPE_CONFRONTO.md,
 │                           TEST_PRATICO_BODY_MAP.md, REQUISITI_FUTURI.md, PROPOSTA_REGISTRO_DECISIONI.md
-└── prove/                  prove automatiche nel browser (183 controlli), server ristretto e script
+└── prove/                  prove automatiche nel browser (208 controlli dall'11/12/2026), server ristretto e script
                             per la prova sul telefono (avvia_prova_telefono.ps1 e pulisci_prova_telefono.ps1,
                             da amministratore; procedura in docs/TEST_PRATICO_BODY_MAP.md)
 ```
