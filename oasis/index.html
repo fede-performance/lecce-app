@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1A33">
 <meta name="robots" content="noindex, nofollow">
+<!-- (11/12/2026, RC1) Regole di sicurezza del browser (CSP): script solo da questo sito, nessuno script in linea, dati solo verso questo sito
+     e verso l'API locale di prova. Al rilascio: in connect-src aggiungere l'indirizzo dell'API OASIS e togliere 127.0.0.1/localhost.
+     'unsafe-inline' sugli stili serve solo agli attributi style delle barre (variabili CSS); gli script restano bloccati. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:8787 http://localhost:8787; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <!-- (09/12/2026) installazione come app a sé (separata dall'app Lecce Performance); le icone sono quelle del club -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">

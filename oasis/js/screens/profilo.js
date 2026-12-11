@@ -1,9 +1,13 @@
-// IL MIO PROFILO (dall'indicatore in alto a destra): lingua, notifiche, accesso. Tutto DEMO.
+// IL MIO PROFILO (dall'indicatore in alto a destra): lingua, notifiche, accesso.
+// (11/12/2026, RC1) In modalità reale il riquadro della demo è sostituito da «Scollega questo telefono»: annulla il token sul server
+// (POST /v1/atleta/esci) e lo toglie dal telefono; per rientrare serve un nuovo codice dello staff.
 import { t, lingua, impostaLingua } from '../core/i18n.js';
 import { esc } from '../core/format.js';
 import { memoria } from '../core/store.js';
 import { riquadro } from '../ui/componenti.js';
 import { ICONE } from '../ui/icone.js';
+import { eDemo } from '../data/servizio.js';
+import { scollegaTelefono } from '../data/real/servizio-reale.js';
 
 export default {
   titolo: 'acc_titolo',
@@ -13,10 +17,12 @@ export default {
     <div class="griglia">
       ${riquadro({ titolo: t('lingua'), corpo: `<div class="scelta-lingua" role="group" aria-label="${esc(t('lingua'))}">
         ${['it', 'en'].map(x => `<button type="button" data-lingua-profilo="${x}" aria-pressed="${x === l}" lang="${x}"><b>${x.toUpperCase()}</b>${esc(t('lingua_' + x))}</button>`).join('')}</div>
-        <p class="piccolo muto">${esc(t('acc_lingua_nota'))}</p>` })}
-      ${riquadro({ titolo: t('acc_notifiche'), corpo: `<p class="riga-icona">${ICONE.campana_off}${esc(t('acc_notifiche_nota'))}</p>` })}
-      ${riquadro({ titolo: t('acc_accesso'), corpo: `<p class="riga-icona">${ICONE.lucchetto}${esc(t('acc_accesso_nota'))}</p>` })}
-      ${riquadro({ titolo: t('demo_titolo'), corpo: `<p class="muto">${esc(profilo ? profilo.nome + ' ' + profilo.cognome : '')} · ${esc(t('demo_striscia'))}</p>
+        <p class="piccolo muto">${esc(t(eDemo() ? 'acc_lingua_nota' : 'acc_lingua_nota_reale'))}</p>` })}
+      ${riquadro({ titolo: t('acc_notifiche'), corpo: `<p class="riga-icona">${ICONE.campana_off}${esc(t(eDemo() ? 'acc_notifiche_nota' : 'acc_notifiche_nota_reale'))}</p>` })}
+      ${riquadro({ titolo: t('acc_accesso'), corpo: `<p class="riga-icona">${ICONE.lucchetto}${esc(t(eDemo() ? 'acc_accesso_nota' : 'acc_accesso_nota_reale'))}</p>` })}
+      ${!eDemo() ? riquadro({ titolo: t('acc_telefono'), corpo: `<p class="muto">${esc(t('acc_scollega_nota'))}</p>
+        <div class="azioni"><button type="button" class="btn btn-secondario" data-scollega>${esc(t('acc_scollega'))}</button></div>` }) : ''}
+      ${!eDemo() ? '' : riquadro({ titolo: t('demo_titolo'), corpo: `<p class="muto">${esc(profilo ? profilo.nome + ' ' + profilo.cognome : '')} · ${esc(t('demo_striscia'))}</p>
         <div class="azioni"><button type="button" class="btn btn-secondario" data-azzera>${esc(t('acc_azzera_demo'))}</button>
         <button type="button" class="btn btn-secondario" data-esci>${esc(t('acc_esci_demo'))}</button></div>
         <p class="piccolo esito" role="status" hidden>${esc(t('acc_azzerato'))}</p>` })}
@@ -26,6 +32,13 @@ export default {
     pagina.addEventListener('click', async (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.linguaProfilo) return impostaLingua(b.dataset.linguaProfilo);
+      if (b.hasAttribute('data-scollega')) {
+        if (!window.confirm(t('acc_scollega_conferma'))) return;
+        b.disabled = true;
+        try { await scollegaTelefono(); } catch { /* il token è già tolto dal telefono; se il server non risponde lo staff può revocarlo */ }
+        location.hash = '#/accesso'; location.reload();
+        return;
+      }
       if (b.hasAttribute('data-azzera')) {
         const lingua = memoria.leggi('lingua');
         memoria.azzeraDemo(); memoria.scrivi('demo_entrato', true); if (lingua) memoria.scrivi('lingua', lingua);

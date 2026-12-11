@@ -15,6 +15,8 @@ import { datiPerRuolo, permessiEffettivi, puoEsportare, puoVedere, CAMPI_SANITAR
 import { preparaTabelle, tabelleVista, foglioInfo, xlsx, csv } from '../js/questionari/esporta.js';
 import { creaBodyMap } from '../js/questionari/bodymap.js';
 import { memoria } from '../js/core/store.js';
+import profilo from '../js/screens/profilo.js';
+import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -490,6 +492,23 @@ async function esegui() {
   prova('Player ID: fonte e aggiornamento indicati (dati reali)', htmlId.includes('ultimo caricamento il 10/12/2026') && htmlId.includes('Test di salto: nessun dato caricato'));
   const htmlVald = await playerId.disegna({ rotta: { parametri: { vista: 'vald', test: 'SJ' } }, servizio: servizioNull, profilo: null });
   prova('Player ID: un test mai fatto dice «Nessun test SJ registrato», nessun valore inventato', htmlVald.includes('Nessun test SJ registrato'));
+
+  // 8f. (11/12/2026, RC1) regole di sicurezza del browser e uscita dal telefono in modalità reale
+  for (const pagina of ['../index.html', '../staff-demo/index.html']) {
+    const html = await (await fetch(pagina, { cache: 'no-store' })).text();
+    const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+    prova(`CSP presente e rigorosa in ${pagina.replace('../', '')}: script solo dal sito, niente eval, niente oggetti`,
+      /script-src 'self'(;|$)/.test(csp) && !/unsafe-eval/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'none'/.test(csp) && /default-src 'self'/.test(csp), csp);
+  }
+  const modalitaPrima = modalitaAttiva();
+  scegliModalita('reale');
+  const htmlReale = await profilo.disegna({ profilo: null });
+  scegliModalita('demo');
+  const htmlDemo = await profilo.disegna({ profilo: { nome: 'Demo', cognome: 'Prova' } });
+  scegliModalita(modalitaPrima);
+  prova('Profilo, modalità reale: c\'è «Scollega questo telefono», non i pulsanti della demo',
+    htmlReale.includes('data-scollega') && !htmlReale.includes('data-azzera') && !htmlReale.includes('data-esci') && !/demo/i.test(htmlReale.replace(/data-[a-z-]+/g, '')));
+  prova('Profilo, demo: restano «Azzera» ed «Esci dalla demo», nessun «Scollega»', htmlDemo.includes('data-azzera') && htmlDemo.includes('data-esci') && !htmlDemo.includes('data-scollega'));
 
   // 6. memoria: solo chiavi oasis_, mai quelle dell'app attuale
   prova('Memoria: nessuna chiave dell\'app attuale scritta (lecce_c, lecce_cache, lecce_av)', !['lecce_c', 'lecce_cache', 'lecce_av'].some(k => localStorage.getItem(k) !== null));
