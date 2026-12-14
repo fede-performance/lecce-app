@@ -5,11 +5,14 @@ import { METODI_SERVIZIO } from './contratti.js';
 import { creaServizioDemo } from './demo/servizio-demo.js';
 import { creaServizioReale } from './real/servizio-reale.js';
 
+// Sul PC (127.0.0.1 / localhost) si parte dalla DEMO e si può scegliere con ?dati=; sul sito pubblicato si usano
+// SOLO i dati reali e il parametro è ignorato (14/12/2026: nessuna demo in produzione).
+const SUL_PC = typeof location !== 'undefined' && ['127.0.0.1', 'localhost'].includes(location.hostname);
 let attivo = null;
-let modalita = CONFIG.modalita;
+let modalita = SUL_PC ? 'demo' : CONFIG.modalita;
 
 export function scegliModalita(m) {
-  // Solo per le prove: ?dati=reale mostra come si comporta l'app quando i dati veri non rispondono.
+  if (!SUL_PC) return;
   if (m === 'reale' || m === 'demo') { modalita = m; attivo = null; }
 }
 export const modalitaAttiva = () => modalita;

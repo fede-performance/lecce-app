@@ -17,6 +17,7 @@ import { creaBodyMap } from '../js/questionari/bodymap.js';
 import { memoria } from '../js/core/store.js';
 import profilo from '../js/screens/profilo.js';
 import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
+import { CONFIG } from '../js/config.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -35,13 +36,27 @@ async function esegui() {
   prova('Servizio demo: tutti i metodi del contratto', METODI_SERVIZIO.every(m => typeof demo[m] === 'function'));
   prova('Servizio reale: tutti i metodi del contratto', METODI_SERVIZIO.every(m => typeof reale[m] === 'function'));
 
-  // 3. lo scheletro reale non fa chiamate di rete e risponde NON_COLLEGATO
+  // 3. senza indirizzo dell'API lo scheletro reale non fa chiamate di rete e risponde NON_COLLEGATO
   const fetchOriginale = window.fetch; let chiamate = 0;
   window.fetch = (...a) => { chiamate++; return fetchOriginale(...a); };
+  const apiConfigurata = CONFIG.api;
+  CONFIG.api = null;
   const esitiReali = await Promise.allSettled(METODI_SERVIZIO.map(m => reale[m]()));
+  CONFIG.api = apiConfigurata;
+  // 3b. (14/12/2026, rilascio) con l'indirizzo di produzione ma senza telefono collegato: nessuna chiamata di rete
+  const tokenPrima = memoria.leggi('token_dispositivo', null);   // nel browser delle prove non c'è mai un telefono collegato
+  const esitiSenzaToken = tokenPrima ? [] : await Promise.allSettled(METODI_SERVIZIO.map(m => reale[m]()));
   window.fetch = fetchOriginale;
   prova('Servizio reale: nessuna chiamata di rete', chiamate === 0, `chiamate=${chiamate}`);
   prova('Servizio reale: ogni metodo risponde NON_COLLEGATO', esitiReali.every(e => e.status === 'rejected' && e.reason.codice === 'NON_COLLEGATO'));
+  // «avvisi» è un elenco vuoto per scelta (il nuovo sistema non ha ancora avvisi): tutti gli altri metodi sono rifiutati
+  prova('Servizio reale con l\'API ma senza telefono collegato: ogni metodo rifiutato (avvisi = elenco vuoto), nessuna chiamata', !tokenPrima
+    && esitiSenzaToken.length === METODI_SERVIZIO.length && METODI_SERVIZIO.every((m, i) => m === 'avvisi'
+      ? esitiSenzaToken[i].status === 'fulfilled' && Array.isArray(esitiSenzaToken[i].value) && !esitiSenzaToken[i].value.length
+      : esitiSenzaToken[i].status === 'rejected'));
+  prova('Rilascio: API di produzione in https, modalità reale fuori dal PC', /^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(CONFIG.api || '') && CONFIG.modalita === 'reale');
+  const csp = (await (await fetchOriginale('../index.html', { cache: 'no-store' })).text()).match(/connect-src ([^;]+);/);
+  prova('Rilascio: la CSP ammette solo questo sito e l\'API di produzione (niente localhost)', !!csp && csp[1].trim() === `'self' ${CONFIG.api}`, csp && csp[1]);
 
   // 4. dati demo su più giorni (anche cambi di mese e di anno)
   const copiaLetti = memoria.leggi('demo_letti');

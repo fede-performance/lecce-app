@@ -12,6 +12,11 @@ import { PERMESSI, puoEsportare, puoVedere, preparaTabelle, tabelleVista, foglio
 import { creaBodyMap } from '../js/questionari/bodymap.js';
 import { tabellaCorrispondenza, zona, nomeAnatomico, REGIONI, ESEMPI_CALCIO, NOTE_NOMI, DISTRETTI } from '../js/questionari/bodymap-dati.js';
 
+// 14/12/2026: pagina DIMOSTRATIVA solo sul PC. Sul sito pubblicato non disegna nulla (nessuna demo in produzione).
+if (!['127.0.0.1', 'localhost'].includes(location.hostname)) {
+  document.getElementById('staff').textContent = 'Pagina dimostrativa disponibile solo sul PC di sviluppo.';
+  throw new Error('demo staff: solo in locale');
+}
 // la pagina staff è in italiano; non si cambia la lingua salvata dell'atleta (stesso browser)
 store.set({ lingua: 'it' });
 const qs = new URLSearchParams(location.search);

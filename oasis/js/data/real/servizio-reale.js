@@ -164,7 +164,7 @@ export function creaServizioReale() {
       // le zone tornano nella stessa forma della Body Map (sceltaZona), come nella DEMO
       return { ...p, zone: p.zone.map(z => sceltaZona(z.codice, z.lato, z.fonte_selezione, z.vista)) };
     },
-    inviaRpe: ({ seduta_id, valore }) => chiama('POST', '/v1/atleta/rpe', { chiave_invio: chiaveInvio(), versione: SCALA_RPE.versione, seduta_id, valore }, { tentativi: 2 }),
+    inviaRpe: ({ seduta_id, valore } = {}) => chiama('POST', '/v1/atleta/rpe', { chiave_invio: chiaveInvio(), versione: SCALA_RPE.versione, seduta_id, valore }, { tentativi: 2 }),
     rpeContesto: () => chiama('GET', '/v1/atleta/rpe'),
   };
   // Senza indirizzo dell'API configurato (oggi sempre, fuori dalla prova locale) OGNI metodo risponde «non collegato»
