@@ -450,8 +450,16 @@ async function esegui() {
     ],
     salti: [
       { data: '2026-12-02', test: 'CMJ', metrica: 'altezza_cm', valore: 38.4 }, { data: '2026-12-02', test: 'CMJ', metrica: 'rsi_mod', valore: 0.46 },
-      { data: '2026-12-02', test: 'SLJ', metrica: 'asimmetria_pct', valore: -6.2 }, { data: '2026-12-02', test: 'CMJ', metrica: 'sconosciuta', valore: 1 },
+      { data: '2026-12-02', test: 'SLJ', metrica: 'asimmetria_entita_pct', valore: 6.2, tentativo: 1, lato: 'L', stato_lato: 'side_unverified' },
+      { data: '2026-12-02', test: 'CMJ', metrica: 'sconosciuta', valore: 1 },
+      { data: '2026-12-02', test: 'SLJ', metrica: 'asimmetria_pct', valore: -6.2 },   // con segno: non più usata
     ] };
+  const rispostaTentativi = { salti: [
+    { data: '2026-12-04', test: 'CMJ', metrica: 'altezza_cm', valore: 41.2, tentativo: 1 }, { data: '2026-12-04', test: 'CMJ', metrica: 'altezza_cm', valore: 43.0, tentativo: 2 },
+    { data: '2026-12-04', test: 'CMJ', metrica: 'altezza_cm', valore: 42.1, tentativo: 3 }, { data: '2026-12-05', test: 'CMJ', metrica: 'altezza_cm', valore: 40.0, tentativo: 1 },
+    { data: '2026-12-04', test: 'SLJ', metrica: 'asimmetria_entita_pct', valore: 8.0, tentativo: 1 }, { data: '2026-12-04', test: 'SLJ', metrica: 'asimmetria_entita_pct', valore: 3.5, tentativo: 2 },
+    { data: '2026-12-04', test: 'CMJ', metrica: 'rsi_mod', valore: null, tentativo: 1 },
+  ] };
   const sedR = daSportASedute(rispostaServer), valdR = daSaltiAVald(rispostaServer);
   const tutteR = [...sedR.allenamenti, ...sedR.gare];
   prova('Adattatore GPS: allenamenti e gare separati, conformi al contratto', sedR.allenamenti.length === 1 && sedR.gare.length === 1 && tutteR.every(x => !verifica.seduta(x).length), tutteR.flatMap(verifica.seduta).join());
@@ -460,6 +468,13 @@ async function esegui() {
   prova('Adattatore GPS: stato di aggiornamento e fonte passati alla schermata', sedR.aggiornamento.gps.stato === 'aggiornato' && sedR.fonte === 'oasis');
   prova('Adattatore salti: metriche note con la loro unità, sconosciute scartate', valdR.length === 3 && valdR.every(v => !verifica.vald(v).length)
     && valdR.find(v => v.metrica === 'rsi').unita === 'm/s' && valdR.find(v => v.metrica === 'asimmetria').unita === '%', JSON.stringify(valdR));
+  const tentR = daSaltiAVald(rispostaTentativi), trova = (d, t, m) => tentR.filter(v => v.data === d && v.test === t && v.metrica === m);
+  prova('Adattatore salti: più tentativi nello stesso giorno → il migliore (altezza = il più alto) e il numero di tentativi',
+    trova('2026-12-04', 'CMJ', 'altezza').length === 1 && trova('2026-12-04', 'CMJ', 'altezza')[0].valore === 43 && trova('2026-12-04', 'CMJ', 'altezza')[0].tentativi === 3
+    && trova('2026-12-05', 'CMJ', 'altezza')[0].valore === 40, JSON.stringify(tentR));
+  prova('Adattatore salti: asimmetria = la più bassa del giorno, senza segno; valore mancante scartato (mai 0)',
+    trova('2026-12-04', 'SLJ', 'asimmetria')[0].valore === 3.5 && !trova('2026-12-04', 'CMJ', 'rsi').length);
+  prova('Adattatore salti: identificativi unici anche con più tentativi', new Set(tentR.map(v => v.id)).size === tentR.length && tentR.every(v => !verifica.vald(v).length));
   prova('Adattatori: nessun identificativo di atleta nei dati della schermata', !JSON.stringify({ sedR, valdR }).includes('atleta_id'));
   // 8c. radar demo: stessa forma del server, tutti gli stati, nessun dato dei compagni né sanitario
   for (const giorno of ['2026-12-10', '2027-01-01']) {

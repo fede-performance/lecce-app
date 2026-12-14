@@ -91,13 +91,23 @@ export function daSportASedute(risposta) {
     aggiornamento: risposta.aggiornamento || null, metriche: risposta.metriche || null, dal: risposta.dal, al: risposta.al, fonte: 'oasis',
   };
 }
-const METRICA_APP = { altezza_cm: 'altezza', asimmetria_pct: 'asimmetria', rsi_mod: 'rsi', forza_picco_rel: 'forza_rel' };
+// Dal 12/12/2026 il server manda TUTTI i tentativi (campo «tentativo»). La schermata mostra un valore per giorno:
+// il migliore secondo la direzione della metrica (più alto per altezza, RSI e forza; più basso per l'asimmetria),
+// come il radar del server. L'asimmetria è l'entità senza segno (asimmetria_entita_pct); quella con segno non arriva più.
+const METRICA_APP = { altezza_cm: 'altezza', asimmetria_entita_pct: 'asimmetria', rsi_mod: 'rsi', forza_picco_rel: 'forza_rel' };
 const UNITA_APP = { altezza: 'cm', asimmetria: '%', rsi: 'm/s', forza_rel: 'N/kg' };
+const MIGLIORE_BASSO = new Set(['asimmetria']);
 export function daSaltiAVald(risposta) {
-  return (risposta.salti || []).filter(r => METRICA_APP[r.metrica]).map(r => {
-    const metrica = METRICA_APP[r.metrica];
-    return { id: `vald-${r.data}-${r.test}-${r.metrica}`, data: r.data, test: r.test, metrica, valore: nn(r.valore), unita: UNITA_APP[metrica] };
-  });
+  const giorni = new Map();
+  for (const r of risposta.salti || []) {
+    const metrica = METRICA_APP[r.metrica], valore = nn(r.valore);
+    if (!metrica || valore === null) continue;
+    const id = `vald-${r.data}-${r.test}-${metrica}`, prima = giorni.get(id);
+    const meglio = !prima || (MIGLIORE_BASSO.has(metrica) ? valore < prima.valore : valore > prima.valore);
+    if (meglio) giorni.set(id, { id, data: r.data, test: r.test, metrica, valore, unita: UNITA_APP[metrica], tentativi: (prima?.tentativi || 0) + 1 });
+    else prima.tentativi += 1;
+  }
+  return [...giorni.values()];
 }
 // Una sola richiesta per gps() e vald() aperti insieme; la risposta resta SOLO in memoria (mai su disco) per 60 secondi.
 let richiestaSport = null;
