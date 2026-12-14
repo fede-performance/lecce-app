@@ -64,9 +64,11 @@ export function graficoLinea({ id, titolo, unita, decimali = 1, punti }) {
   const segni = punti.map((p, i) => {
     const tip = `${p.etichetta}${p.dettaglio ? ' · ' + p.dettaglio : ''}: ${numero(p.valore, decimali)} ${unita}`;
     const larg = punti.length > 1 ? passo : pw;
+    // zona di tocco tenuta dentro il disegno: con pochi punti la prima e l'ultima uscivano dal grafico (fase 17, prova responsive)
+    const z0 = Math.max(0, X(i) - larg / 2), z1 = Math.min(W, X(i) + larg / 2);
     return `<circle class="g-punto" cx="${X(i)}" cy="${Y(p.valore)}" r="4" fill="${COLORE}"/>
       ${etichettaX(punti.length, i) ? `<text class="g-asse" x="${X(i)}" y="${H - 9}" text-anchor="${i === 0 && punti.length > 1 ? 'start' : i === ultimo && punti.length > 1 ? 'end' : 'middle'}">${esc(p.etichetta)}</text>` : ''}
-      <rect class="g-zona" x="${X(i) - larg / 2}" y="${SU - 10}" width="${larg}" height="${ph + 10}" data-tip="${esc(tip)}"/>`;
+      <rect class="g-zona" x="${z0}" y="${SU - 10}" width="${z1 - z0}" height="${ph + 10}" data-tip="${esc(tip)}"/>`;
   }).join('');
   const l = punti[ultimo];
   const valoreUltimo = `<text class="g-valore" x="${X(ultimo)}" y="${Y(l.valore) - 10}" text-anchor="${punti.length > 1 ? 'end' : 'middle'}">${numero(l.valore, decimali)} ${esc(unita)}</text>`;

@@ -24,7 +24,7 @@
 .link { color: var(--cyan-scuro); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
 .link:hover { text-decoration: underline; }
 /* area di tocco di almeno 44 px in altezza senza cambiare l'aspetto del link */
-a.link { display: inline-block; padding: 12px 0; margin: -12px 0; }
+a.link { display: inline-block; padding: 12px 10px; margin: -12px -10px; }   /* area di tocco anche in larghezza: «Day» era largo 24 px (fase 17) */
 .muto { color: var(--testo-2); margin: 0; }
 .piccolo { font-size: 12.5px; }
 .centrato { text-align: center; }
