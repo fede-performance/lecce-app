@@ -96,6 +96,7 @@ section[hidden]{display:none}
   <button data-s="programma"><i>📅</i>Programma</button>
   <button data-s="palestra"><i>🏋️</i>Palestra</button>
   <button data-s="avvisi"><i id="avdot">📢</i>Avvisi</button>
+  <button data-link="miei-dati.html"><i>📊</i>I miei dati</button>
 </nav>
 
 <script>
@@ -130,7 +131,7 @@ section[hidden]{display:none}
     if (s === 'avvisi' && data && data.avvisi.length) { store.set('lecce_av', data.avvisi[0].quando + data.avvisi[0].testo); $('avdot').parentNode.classList.remove('dot'); }
     window.scrollTo(0, 0);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { show(b.dataset.s); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { if (b.dataset.link) { location.href = b.dataset.link + (code ? '?c=' + encodeURIComponent(code) : ''); return; } show(b.dataset.s); }; });
 
   if (!code) {
     $('msg').innerHTML = '<div class="banner info"><b>Benvenuto!</b>Apri il <b>link personale</b> che ti ha mandato lo staff: serve una sola volta, poi l\'app si ricorda di te.</div>';

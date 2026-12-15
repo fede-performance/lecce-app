@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B2A55">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OASIS Lecce">
+<title>I miei dati · OASIS Lecce</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" href="icon-192-v2.png">
+<style>
+:root{--navy:#0B2A55;--night:#000D26;--y:#F7C600;--r:#C8102E;--bg:#F3F5F8;--card:#fff;--line:#DCE2EB;--fg:#0D1A2D;--fg2:#4A5568;--fg3:#6E7889;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{background:var(--night);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 18px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:linear-gradient(90deg,var(--y) 50%,var(--r) 50%)}
+header .e{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--y);font-weight:700}
+header h1{margin:3px 0 2px;font-size:22px;font-weight:800}
+header .s{font-size:13px;opacity:.8}
+header a{color:#fff;font-size:13px;text-decoration:none;opacity:.85;display:inline-block;margin-bottom:8px}
+nav{display:flex;gap:6px;padding:14px 14px 4px;position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:1;min-width:0;border:1px solid var(--line);background:#fff;color:var(--fg2);font:600 14px inherit;padding:10px 4px;border-radius:12px;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{padding:10px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+.card h2{margin:0 0 4px;font-size:16px}
+.card .sub{font-size:13px;color:var(--fg2);margin:0 0 12px;line-height:1.4}
+.msg{background:#EAF1FB;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:10px 0}
+.err{background:#FBE3E6;border:1px solid #f0b8c1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--bg);border-radius:12px;padding:10px 12px}
+.tile .v{font-size:21px;font-weight:800;color:var(--navy)}
+.tile .v small{font-size:12px;font-weight:600;color:var(--fg3)}
+.tile .l{font-size:12px;color:var(--fg2);margin-top:1px}
+.tile .d{font-size:11.5px;color:var(--fg3);margin-top:3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px inherit;color:var(--fg2);white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+svg{display:block;width:100%;height:auto}
+.axis{font-size:10.5px;fill:var(--fg3)}
+.tip{font-size:12.5px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px}
+.voce2{margin:14px 0}.voce2 .r1{display:flex;align-items:center;gap:10px}.voce2 .n{width:128px;font-size:14px;font-weight:600}
+.voce2 .dots{display:flex;gap:6px;flex:1}.voce2 .dots i{flex:1;height:12px;border-radius:6px;background:#E3E8F0}.voce2 .dots i.on{background:var(--navy)}
+.voce2 .val{width:22px;text-align:right;font-weight:800;color:var(--navy)}
+.voce2 .r2{display:flex;justify-content:space-between;font-size:11.5px;color:var(--fg3);margin:4px 32px 0 138px}
+.pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;margin:3px 4px 3px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--fg2);font-weight:600}
+td.n,th.n{text-align:right}
+.hidden{display:none}
+.foot{font-size:12px;color:var(--fg3);text-align:center;margin:16px 0 4px}
+.sk{height:16px;border-radius:8px;background:linear-gradient(90deg,#e8ecf2,#f4f6f9,#e8ecf2);background-size:200% 100%;animation:sk 1.3s infinite linear;margin:12px 0}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" id="indietro">← Torna a Oggi</a>
+  <div class="e">OASIS Lecce · I miei dati</div>
+  <h1 id="ciao">I miei dati</h1>
+  <div class="s">Qui vedi solo i tuoi numeri: allenamenti, partite, benessere e salti.</div>
+</header>
+<main id="main"><div class="card"><div class="sk"></div><div class="sk"></div><div class="sk"></div><p class="sub">Carico i tuoi dati… ci vogliono alcuni secondi.</p></div></main>
+<script>
+(function () {
+  /* Indirizzo dello script Google «Dati giocatori OASIS». Senza un codice valido non restituisce nulla. */
+  var API = 'https://script.google.com/macros/s/AKfycbyUKJctoNthrdrMVVAZK4E3g6DzoKRDzmdcD2Nmzk-FEFCb7AI2fpz13lMAg60VP7gA/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var qs = new URLSearchParams(location.search);
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  /* stesso codice della pagina principale: dal link (?c=...) oppure ricordato */
+  var code = (qs.get('c') || store.get('lecce_c') || '').trim().toUpperCase();
+  if (qs.get('c')) store.set('lecce_c', code);
+  if (code) $('indietro').href = 'index.html?c=' + encodeURIComponent(code);
+
+  function errore(t, s) { $('main').innerHTML = '<div class="msg err"><b>' + t + '</b><br>' + s + '</div>'; }
+  if (!code) { errore('Link non completo', 'Apri la pagina dal tuo link personale oppure chiedi allo staff di mandartelo di nuovo.'); return; }
+
+  fetch(API + '?azione=miei_dati&codice=' + encodeURIComponent(code), { redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok || !d.giocatore) { errore('Non riesco a mostrare i tuoi dati', 'Chiedi allo staff di controllare il tuo link personale.'); return; }
+      disegna(d.giocatore, d.aggiornato);
+    })
+    .catch(function () { errore('Sei offline?', 'Non riesco a caricare i dati. Riprova tra poco.'); });
+
+  /* ---------- utilità ---------- */
+  var dm = function (iso) { var p = String(iso).split('-'); return p[2] + '/' + p[1]; };
+  var f1 = function (v) { return v.toFixed(1).replace('.', ','); };
+  var M = [['td', 'Distanza totale', 'm'], ['d15', 'Distanza oltre 15 km/h', 'm'], ['d20', 'Distanza oltre 20 km/h', 'm'], ['d25', 'Distanza oltre 25 km/h', 'm'],
+           ['acc', 'Accelerazioni', 'n'], ['dec', 'Decelerazioni', 'n'], ['da', 'Distanza in accelerazione (oltre 2 m/s²)', 'm'], ['dd', 'Distanza in decelerazione (oltre 2 m/s²)', 'm'],
+           ['vmax', 'Velocità massima', 'km/h'], ['min', 'Minuti', 'min'], ['rpe', 'Il tuo sforzo (RPE)', '/10']];
+  function fmt(v, u) { if (v == null) return '—'; return (u === 'km/h' || u === '/10' || u === 'min') ? f1(v) : Math.round(v).toLocaleString('it-IT'); }
+  function media(a, k) { var s = 0, n = 0; a.forEach(function (x) { if (x[k] != null) { s += x[k]; n++; } }); return n ? s / n : null; }
+  /* confronto con la propria media: solo «in linea» o «sopra»; quando è sotto non si scrive niente (la barra e la linea tratteggiata lo mostrano già) */
+  function confronto(v, a, corto) {
+    if (v == null || a == null || !a || corto) return '';
+    var p = Math.round((v - a) / a * 100);
+    return p >= 5 ? 'sopra la tua media (+' + p + '%)' : p <= -5 ? '' : 'in linea con la tua media';
+  }
+
+  /* ---------- allenamenti e partite ---------- */
+  function sedute(el, arr, titolo, intro, etic, vuoto, msgFn) {
+    if (!arr || !arr.length) { el.innerHTML = '<div class="card"><h2>' + titolo + '</h2><p class="sub">' + vuoto + '</p></div>'; return; }
+    var st = { m: 'td', i: arr.length - 1 };
+    function draw() {
+      var m = M.filter(function (x) { return x[0] === st.m; })[0], vals = arr.map(function (x) { return x[st.m] == null ? 0 : x[st.m]; });
+      var W = 340, H = 150, pl = 8, pb = 22, pt = 14, bw = (W - pl * 2) / arr.length, mx = (Math.max.apply(null, vals) || 1) * 1.1, ab = media(arr, st.m);
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(m[1]) + ' per ' + etic + '">';
+      if (ab != null) { var ya = pt + (H - pt - pb) * (1 - ab / mx); s += '<line x1="' + pl + '" x2="' + (W - pl) + '" y1="' + ya + '" y2="' + ya + '" stroke="#B9C3D3" stroke-dasharray="3 3"/>'; }
+      arr.forEach(function (x, i) {
+        var h = (H - pt - pb) * vals[i] / mx, bx = pl + i * bw + bw * .18, w = bw * .64, r = Math.min(4, w / 2 - 1);
+        s += '<g data-i="' + i + '" style="cursor:pointer"><rect x="' + (pl + i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"/>' +
+          (h > 0 ? '<path d="M' + bx + ' ' + (H - pb) + 'V' + (H - pb - h + r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + '-' + r + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'V' + (H - pb) + 'z" fill="' + (i === st.i ? '#0B2A55' : '#2B5DA8') + '" opacity="' + (i === st.i ? 1 : .72) + '"/>' : '') +
+          ((arr.length <= 8 || (arr.length - 1 - i) % 2 === 0) ? '<text class="axis" x="' + (bx + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + dm(x.iso) + '</text>' : '') + '</g>';
+      });
+      s += '</svg>';
+      var x = arr[st.i], corto = x.min != null && x.min < 45 && etic === 'sedute';
+      var tip = '<div class="tip"><b>' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</b> · ' + m[1] + ': <b>' + fmt(x[st.m], m[2]) + (x[st.m] == null ? '' : ' ' + m[2]) + '</b>' + (ab != null ? ' · tua media: ' + fmt(ab, m[2]) + ' ' + m[2] : '') + '</div>';
+      var tiles = '<div class="grid">' + M.map(function (q) {
+        var c = confronto(x[q[0]], media(arr, q[0]), corto);
+        return '<div class="tile"><div class="v">' + fmt(x[q[0]], q[2]) + (x[q[0]] == null ? '' : ' <small>' + q[2] + '</small>') + '</div><div class="l">' + q[1] + '</div>' + (c ? '<div class="d">' + c + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+      el.innerHTML = '<div class="msg">' + msgFn(arr) + '</div><div class="card"><h2>' + titolo + '</h2><p class="sub">' + intro + '</p><div class="chips">' +
+        M.map(function (q) { return '<button data-m="' + q[0] + '" aria-pressed="' + (q[0] === st.m) + '">' + q[1].replace('Distanza ', 'Dist. ').replace(' (oltre 2 m/s²)', '') + '</button>'; }).join('') + '</div>' + s + tip + '</div>' +
+        '<div class="card"><h2>Dettaglio del ' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</h2><p class="sub">' + (corto ? 'Seduta breve: il confronto con la tua media non è significativo.' : 'Confronto con la tua media di queste ' + etic + '.') + '</p>' + tiles + '</div>';
+      Array.prototype.forEach.call(el.querySelectorAll('[data-i]'), function (g) { g.onclick = function () { st.i = +g.dataset.i; draw(); }; });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { st.m = b.dataset.m; draw(); }; });
+    }
+    draw();
+  }
+
+  /* ---------- benessere ---------- */
+  var EST = { 'SONNO': ['Sonno', 'Dormito male', 'Dormito bene'], 'RECUPERO': ['Recupero', 'Poco recuperato', 'Ben recuperato'],
+              'INDOLENZIMENTO': ['Indolenzimento', 'Molto dolorante', 'Nessun dolore'], 'DOLORE TRAUMATICO': ['Dolore traumatico', 'Molto dolore', 'Nessun dolore'],
+              'MOTIVAZIONALE': ['Motivazione', 'Poca voglia', 'Tanta voglia'] };
+  function benessere(el, w) {
+    if (!w || !w.ultimo) { el.innerHTML = '<div class="msg">Non ci sono ancora risposte al questionario del mattino.</div>'; return; }
+    var u = w.ultimo, v = Object.keys(EST).map(function (k) {
+      var x = u.voci[k], e = EST[k], d = ''; if (x == null) return '';
+      for (var i = 1; i <= 5; i++) d += '<i class="' + (i <= x ? 'on' : '') + '"></i>';
+      return '<div class="voce2"><div class="r1"><div class="n">' + e[0] + '</div><div class="dots">' + d + '</div><div class="val">' + x + '</div></div><div class="r2"><span>1 · ' + e[1] + '</span><span>5 · ' + e[2] + '</span></div></div>';
+    }).join('');
+    var dol = (w.dolore && w.dolore.length) ? w.dolore.slice().reverse().map(function (x) {
+      return '<div style="margin:8px 0"><b>' + dm(x.iso) + '</b><br>' + String(x.zone || '').split(',').map(function (z) { z = z.split(' - ')[0].trim(); return z ? '<span class="pill">' + esc(z) + '</span>' : ''; }).join('') + '</div>';
+    }).join('') : '<p class="sub">Nessun dolore segnalato nelle ultime due settimane.</p>';
+    el.innerHTML = '<div class="msg">Grazie per aver compilato! Rispondere ogni mattina aiuta lo staff a prendersi cura di te.</div>' +
+      '<div class="card"><h2>Le tue ultime risposte (' + dm(u.iso) + ')</h2><p class="sub">Per tutte le voci <b>1 è la condizione peggiore e 5 la migliore</b>: barra piena = stai bene.</p>' + v + '</div>' +
+      '<div class="card"><h2>Dolore o fastidio</h2><p class="sub">Le zone che hai segnalato nelle ultime due settimane.</p>' + dol + '</div>';
+  }
+
+  /* ---------- salti ---------- */
+  function salti(el, S) {
+    var NOMI = { CMJ: 'CMJ · salto con contromovimento', SJ: 'SJ · salto da fermo', SLJ: 'SLJ · salto su una gamba' }, h = '';
+    ['CMJ', 'SJ', 'SLJ'].forEach(function (k) {
+      var a = S && S[k]; if (!a || !a.length) return;
+      var u = a[a.length - 1], best = Math.max.apply(null, a.map(function (x) { return x[1]; })), pc = Math.round(u[1] / best * 100);
+      var W = 340, H = 110, pl = 18, pr = 18, pt = 16, pb = 22, mn = Math.min.apply(null, a.map(function (x) { return x[1]; })) - 2, mx = best + 1.5;
+      var pts = a.map(function (x, i) { return [a.length === 1 ? W / 2 : pl + i * (W - pl - pr) / (a.length - 1), pt + (H - pt - pb) * (1 - (x[1] - mn) / (mx - mn))]; });
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Storico ' + k + '">' + (a.length > 1 ? '<polyline points="' + pts.map(function (p) { return p.join(','); }).join(' ') + '" fill="none" stroke="#0B2A55" stroke-width="2"/>' : '') +
+        pts.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#0B2A55" stroke="#fff" stroke-width="2"/><text class="axis" x="' + p[0] + '" y="' + (p[1] - 9) + '" text-anchor="middle">' + f1(a[i][1]) + '</text><text class="axis" x="' + p[0] + '" y="' + (H - 6) + '" text-anchor="middle">' + dm(a[i][0]) + '</text>'; }).join('') + '</svg>';
+      var rows = a.slice().reverse().map(function (x) { return '<tr><td>' + dm(x[0]) + '</td><td class="n">' + f1(x[1]) + ' cm</td></tr>'; }).join('');
+      h += '<div class="card"><h2>' + NOMI[k] + '</h2><p class="sub">Ultimo test (' + dm(u[0]) + '): <b>' + f1(u[1]) + ' cm</b> · il tuo migliore: <b>' + f1(best) + ' cm</b> (' + pc + '% del tuo migliore)</p>' + s +
+        '<table style="margin-top:8px"><tr><th>Data</th><th class="n">Altezza</th></tr>' + rows + '</table></div>';
+    });
+    el.innerHTML = h ? '<div class="msg">I salti raccontano la tua esplosività. Qui trovi il tuo ultimo test e come sei cambiato nel tempo.</div>' + h : '<div class="msg">Non ci sono ancora test di salto in questa stagione.</div>';
+  }
+
+  /* ---------- pagina ---------- */
+  function disegna(g, agg) {
+    $('ciao').textContent = 'Ciao ' + g.nome + '!';
+    $('main').innerHTML = '<nav role="tablist" id="tabs"><button role="tab" data-t="all" aria-selected="true">Allenamenti</button><button role="tab" data-t="gare" aria-selected="false">Partite</button>' +
+      '<button role="tab" data-t="well" aria-selected="false">Benessere</button><button role="tab" data-t="salti" aria-selected="false">Salti</button></nav>' +
+      '<section id="p-all"></section><section id="p-gare" class="hidden"></section><section id="p-well" class="hidden"></section><section id="p-salti" class="hidden"></section>' +
+      '<div class="foot">Questi dati sono solo tuoi: nessun compagno può vederli.' + (agg ? '<br>Aggiornati al ' + esc(String(agg).slice(0, 10).split('-').reverse().join('/')) : '') + '</div>';
+    sedute($('p-all'), g.allenamenti, 'I tuoi allenamenti', 'Toccando una barra vedi quella seduta. La linea tratteggiata è la tua media.', 'sedute', 'Non ci sono ancora allenamenti completi registrati.',
+      function (a) { var l = a[a.length - 1]; return 'Ultima seduta: <b>' + fmt(l.td, 'm') + ' m</b>' + (l.min != null ? ' in <b>' + Math.round(l.min) + ' minuti</b>' : '') + '. Continua così, ogni seduta costruisce la tua forma.'; });
+    sedute($('p-gare'), g.gare, 'Le tue partite', 'Toccando una barra vedi quella partita. La linea tratteggiata è la tua media.', 'partite', 'Non ci sono ancora partite ufficiali registrate (Serie A e Coppa Italia): appena giochi le trovi qui.',
+      function (a) { var b = a.reduce(function (m, x) { return (x.vmax || 0) > (m.vmax || 0) ? x : m; }, a[0]); return b.vmax != null ? 'Il tuo picco di velocità in partita: <b>' + f1(b.vmax) + ' km/h</b> (' + dm(b.iso) + '). Ottimo lavoro.' : 'Ecco le tue partite di questa stagione.'; });
+    benessere($('p-well'), g.wellness);
+    salti($('p-salti'), g.salti);
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.onclick = function () {
+        Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.setAttribute('aria-selected', x === b); });
+        ['all', 'gare', 'well', 'salti'].forEach(function (t) { $('p-' + t).classList.toggle('hidden', t !== b.dataset.t); });
+        window.scrollTo(0, 0);
+      };
+    });
+  }
+})();
+</script>
+</body>
+</html>
