@@ -30,6 +30,11 @@ function schedaDemo() {
 
 let messaggio = '';   // es. «collegamento non più valido», mostrato una volta
 export const segnalaScollegato = () => { messaggio = 'att_scollegato'; };
+// (fase 22) codice letto dal QR del tagliando (…/oasis/#codice=XXXXX-XXXXX): resta SOLO in memoria, mai salvato sul telefono;
+// main.js toglie subito il frammento dalla barra degli indirizzi e dalla cronologia. Il collegamento resta quello di sempre.
+let codiceQr = '';
+export const impostaCodiceQr = (k) => { codiceQr = k; };
+export const codiceQrInAttesa = () => !!codiceQr;
 
 function schedaReale() {
   const configurata = !!indirizzoApi();
@@ -40,8 +45,9 @@ function schedaReale() {
         ${configurata ? `
         <label class="campo"><span>${esc(t('att_codice'))}</span>
           <input type="text" name="codice" inputmode="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false"
-            maxlength="16" placeholder="XXXXX-XXXXX" required aria-describedby="esito-accesso"></label>
-        <p id="esito-accesso" class="piccolo" role="alert">${messaggio ? esc(t(messaggio)) : ''}</p>
+            maxlength="16" placeholder="XXXXX-XXXXX" required aria-describedby="esito-accesso" value="${esc(codiceQr)}"></label>
+        ${codiceQr ? `<p class="piccolo muto">${esc(t('att_codice_qr'))}</p>` : ''}
+        <p id="esito-accesso" class="piccolo esito-modulo" data-tipo="errore" role="alert">${messaggio ? esc(t(messaggio)) : ''}</p>
         <button type="submit" class="btn btn-primario largo">${esc(t('att_collega'))}</button>
         <p class="piccolo muto">${esc(t('att_privacy'))}</p>` : ''}
       </form>`;
@@ -66,7 +72,7 @@ export default {
       bottone.disabled = true; bottone.textContent = t('att_in_corso'); esito.textContent = '';
       try {
         await attivaTelefono(campo.value);
-        messaggio = '';
+        messaggio = ''; codiceQr = '';
         location.replace(location.pathname + location.search + '#/oggi');
         location.reload();   // si riparte con il profilo dell'atleta collegato
       } catch (err) {

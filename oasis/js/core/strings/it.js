@@ -350,6 +350,7 @@ export default {
   att_testo: 'Inserisci il codice che ti ha dato lo staff. Vale una volta sola e scade dopo 7 giorni.',
   att_codice: 'Codice di attivazione',
   att_collega: 'Collega',
+  att_codice_qr: 'Codice letto dal QR: controlla che sia quello del tuo tagliando e tocca «Collega».',
   att_in_corso: 'Collegamento…',
   att_errore_codice: 'Codice non valido, già usato o scaduto. Chiedi un nuovo codice allo staff.',
   att_errore_tentativi: 'Troppi tentativi sbagliati: riprova tra 15 minuti.',

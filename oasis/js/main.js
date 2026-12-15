@@ -21,11 +21,16 @@ import playerId from './screens/player-id.js';
 import morning from './screens/morning.js';
 import rpe from './screens/rpe.js';
 import profilo from './screens/profilo.js';
-import accesso, { segnalaScollegato } from './screens/accesso.js';
+import accesso, { segnalaScollegato, impostaCodiceQr, codiceQrInAttesa } from './screens/accesso.js';
 import { memoria } from './core/store.js';
 
 const SCHERMATE = { oggi, programma, palestra, avvisi, id: playerId, morning, rpe, profilo, accesso };
 const MENU = { morning: 'oggi', rpe: 'oggi', profilo: null, accesso: null };
+
+// (fase 22) QR del tagliando: …/oasis/#codice=XXXXX-XXXXX. Il codice resta solo in memoria e il frammento si toglie SUBITO
+// dalla barra degli indirizzi e dalla cronologia (il frammento non arriva mai al server delle pagine).
+const daQr = location.hash.match(/^#codice=([A-Za-z0-9-]{10,16})$/);
+if (daQr) { impostaCodiceQr(daQr[1].toUpperCase()); history.replaceState(null, '', location.pathname + location.search + '#/accesso'); }
 
 // Parametri solo per le prove: ?oggi=AAAA-MM-GG fissa il giorno, ?ora=HH:MM l'ora, ?dati=reale prova lo scheletro dei dati veri.
 const qs = new URLSearchParams(location.search);
@@ -49,7 +54,7 @@ async function disegna() {
   const rotta = rottaAttuale();
   // DEMO: la schermata di accesso compare finché non si entra nella demo (nessuna credenziale controllata).
   // REALE: si entra solo con il telefono collegato (token del dispositivo dato dal server).
-  const entrato = eDemo() ? memoria.leggi('demo_entrato', false) : tokenPresente();
+  const entrato = eDemo() ? memoria.leggi('demo_entrato', false) : (tokenPresente() && !codiceQrInAttesa());
   if (!entrato && rotta.sezione !== 'accesso') return vai('accesso', [], {}, { sostituisci: true });
   const schermata = SCHERMATE[rotta.sezione];
   const ctx = { rotta, servizio: servizio(), profilo: profiloGiocatore, ridisegna: disegna, aggiornaNonLetti };

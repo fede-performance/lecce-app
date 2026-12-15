@@ -338,6 +338,7 @@ export default {
   att_testo: 'Enter the code the staff gave you. It works once and expires after 7 days.',
   att_codice: 'Activation code',
   att_collega: 'Connect',
+  att_codice_qr: 'Code read from the QR: check it matches your slip and tap «Connect».',
   att_in_corso: 'Connecting…',
   att_errore_codice: 'Invalid, already used or expired code. Ask the staff for a new code.',
   att_errore_tentativi: 'Too many wrong attempts: try again in 15 minutes.',
