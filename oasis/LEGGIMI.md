@@ -43,6 +43,12 @@ Il backend dei questionari (Cloudflare Worker + D1) è in `fede-performance/perf
 - App: <http://127.0.0.1:8642/oasis/?dati=reale&api=locale>. La prima schermata chiede il **codice di attivazione** (monouso, 7 giorni),
   che il lanciatore stampa per l'atleta fittizio G9001. Il telefono riceve un token salvato come `oasis_token_dispositivo`; se viene revocato
   o scade, l'app torna alla schermata di collegamento.
+- **Passkey (fase 23, 15/12/2026)**: la schermata reale offre «Entra con passkey» (Face ID, impronta o PIN del telefono) e, per la prima
+  volta, il codice con «Collega e crea la passkey». Se il browser non supporta le passkey, o l'atleta annulla, resta «Collega solo con
+  il codice» (chiuso se l'Admin accende «solo passkey»). Nel profilo: elenco delle proprie passkey, aggiungi e togli. Il codice in
+  `core/webauthn.js` usa solo le API native del browser. Le passkey richiedono un indirizzo sicuro: in locale si prova da
+  `http://localhost:8642` (non `127.0.0.1`); l'RP ID online è `fede-performance.github.io`. Le prove automatiche usano un autenticatore
+  simulato: **iPhone e Android si provano sui telefoni veri**, dopo la pubblicazione.
 - `?oggi=` e `?ora=` valgono anche qui, ma solo in prova locale: il Worker li accetta solo con `AMBIENTE=prova`.
 - La **DEMO resta com'era**: senza `?dati=reale` non chiama il backend. In modalità reale la targhetta in alto dice «PROVA LOCALE».
 - **Dall'11/12/2026 (fase 11, backend sul ramo `feature/oasis-athlete-integrazione`) sono collegati anche GPS, test VALD e radar**:
@@ -92,7 +98,7 @@ oasis/
 ├── staff-demo/             pagina staff DEMO: filtri, esportazione, Body Map di squadra, sblocco RPE
 ├── docs/                   QUESTIONARI.md, BODY_MAP.md, DATI_E_ESPORTAZIONE.md, SCALA_RPE_CONFRONTO.md,
 │                           TEST_PRATICO_BODY_MAP.md, REQUISITI_FUTURI.md, PROPOSTA_REGISTRO_DECISIONI.md
-└── prove/                  prove automatiche nel browser (208 controlli dall'11/12/2026), server ristretto e script
+└── prove/                  prove automatiche nel browser (218 controlli dal 15/12/2026), server ristretto e script
                             per la prova sul telefono (avvia_prova_telefono.ps1 e pulisci_prova_telefono.ps1,
                             da amministratore; procedura in docs/TEST_PRATICO_BODY_MAP.md)
 ```

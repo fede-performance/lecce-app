@@ -38,6 +38,10 @@ a.link { display: inline-block; padding: 12px 10px; margin: -12px -10px; }   /* 
 .btn-secondario { background: var(--bianco); color: var(--navy); border-color: #C8D2E0; }
 .btn-secondario:hover { border-color: var(--cyan-scuro); color: var(--cyan-scuro); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
+/* (fase 23) pulsante solo testo, per l'alternativa meno consigliata («Collega solo con il codice») */
+.btn-testo { background: transparent; color: var(--cyan-scuro); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.btn-testo:hover { color: var(--navy); }
+.btn[hidden] { display: none; }
 .btn.largo { width: 100%; margin-top: var(--s3); }
 .btn.piccolo { min-height: 38px; font-size: 13px; padding: 0 var(--s3); }
 .btn-icona { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-ctrl); border: 1px solid var(--linea); background: var(--bianco); color: var(--navy); flex: none; }
