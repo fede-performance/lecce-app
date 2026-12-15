@@ -163,7 +163,7 @@ export default {
         bozza = { risposte: {}, zone: [] }; correzione = null;
         ctx.ridisegna();
       } catch (err) {
-        if (['GIA_INVIATO', 'NIENTE_DA_CORREGGERE', 'CORREZIONE_SCADUTA'].includes(err.codice)) { bozza = { risposte: {}, zone: [] }; correzione = null; return ctx.ridisegna(); }
+        if (['GIA_INVIATO', 'NIENTE_DA_CORREGGERE', 'CORREZIONE_SCADUTA', 'MORNING_NON_PREVISTO'].includes(err.codice)) { bozza = { risposte: {}, zone: [] }; correzione = null; return ctx.ridisegna(); }
         bottone.disabled = false; bottone.textContent = t(eraCorrezione ? 'm_invia_correzione' : 'm_invia');
         form.querySelector('.q-manca').textContent = t('errore_invio');
       }
