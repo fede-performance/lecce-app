@@ -15,6 +15,7 @@ import { CONFIG } from '../../config.js';
 import { memoria } from '../../core/store.js';
 import { sceltaZona } from '../../questionari/bodymap-dati.js';
 import { MORNING, SCALA_RPE } from '../../questionari/definizioni.js';
+import { creaPasskey, usaPasskey } from '../../core/webauthn.js';
 
 export class NonCollegato extends Error {
   constructor(metodo) { super('Dati reali non collegati: ' + metodo); this.codice = 'NON_COLLEGATO'; }
@@ -127,11 +128,39 @@ window.addEventListener('oasis:scollegato', () => { richiestaSport = null; });
 const chiaveInvio = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
 
 // Collegamento del telefono con il codice monouso dato dallo staff (non fa parte del contratto delle schermate).
+const nomeTelefono = () => (navigator.userAgentData?.platform || navigator.platform || '').slice(0, 60);
 export async function attivaTelefono(codice) {
-  const r = await chiama('POST', '/v1/atleta/attiva', { codice: String(codice || ''), nome_dispositivo: (navigator.userAgentData?.platform || navigator.platform || '').slice(0, 60) }, { conToken: false });
+  const r = await chiama('POST', '/v1/atleta/attiva', { codice: String(codice || ''), nome_dispositivo: nomeTelefono() }, { conToken: false });
   memoria.scrivi(CHIAVE_TOKEN, r.token);
   return r.atleta;
 }
+// ---------- (fase 23) passkey: primo collegamento con il codice, entrate successive con impronta, volto o PIN ----------
+export async function collegaConPasskey(codice) {
+  const o = await chiama('POST', '/v1/atleta/passkey/registrazione/opzioni', { codice: String(codice || '') }, { conToken: false });
+  const risposta = await creaPasskey(o.opzioni);
+  const r = await chiama('POST', '/v1/atleta/passkey/registrazione/verifica', { sfida_id: o.sfida_id, risposta, nome_dispositivo: nomeTelefono() }, { conToken: false });
+  memoria.scrivi(CHIAVE_TOKEN, r.token);
+  return r.atleta;
+}
+export async function entraConPasskey() {
+  const o = await chiama('POST', '/v1/atleta/passkey/accesso/opzioni', {}, { conToken: false });
+  const risposta = await usaPasskey(o.opzioni);
+  const r = await chiama('POST', '/v1/atleta/passkey/accesso/verifica', { sfida_id: o.sfida_id, risposta, nome_dispositivo: nomeTelefono() }, { conToken: false });
+  memoria.scrivi(CHIAVE_TOKEN, r.token);
+  return r.atleta;
+}
+export async function aggiungiPasskey() {
+  const o = await chiama('POST', '/v1/atleta/passkey/aggiungi/opzioni', {});
+  const risposta = await creaPasskey(o.opzioni);
+  return chiama('POST', '/v1/atleta/passkey/aggiungi/verifica', { sfida_id: o.sfida_id, risposta, nome_dispositivo: nomeTelefono() });
+}
+export const elencoPasskey = () => chiama('GET', '/v1/atleta/passkey').then(r => r.passkey);
+export async function togliPasskey(id) {
+  const r = await chiama('POST', '/v1/atleta/passkey/revoca', { passkey_id: id });
+  if (r.questo_telefono) { memoria.togli(CHIAVE_TOKEN); richiestaSport = null; }   // la sessione di questo telefono è stata chiusa dal server
+  return r;
+}
+
 export async function scollegaTelefono() {
   try { await chiama('POST', '/v1/atleta/esci'); } finally { memoria.togli(CHIAVE_TOKEN); richiestaSport = null; }
 }
