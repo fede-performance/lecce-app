@@ -100,6 +100,10 @@ td.n,th.n{text-align:right}
   var M = [['td', 'Distanza totale', 'm'], ['d15', 'Distanza oltre 15 km/h', 'm'], ['d20', 'Distanza oltre 20 km/h', 'm'], ['d25', 'Distanza oltre 25 km/h', 'm'],
            ['acc', 'Accelerazioni', 'n'], ['dec', 'Decelerazioni', 'n'], ['da', 'Distanza in accelerazione (oltre 2 m/s²)', 'm'], ['dd', 'Distanza in decelerazione (oltre 2 m/s²)', 'm'],
            ['vmax', 'Velocità massima', 'km/h'], ['min', 'Minuti', 'min'], ['rpe', 'Il tuo sforzo (RPE)', '/10']];
+  /* portieri: i dati vengono dal foglio dedicato (tuffi, salti, carico) */
+  var MGK = [['d', 'Distanza totale', 'm'], ['min', 'Minuti', 'min'], ['tl', 'Carico di allenamento', ''], ['pl', 'Player Load (carico meccanico)', ''],
+             ['tuffi', 'Tuffi', 'n'], ['tdx', 'Tuffi a destra', 'n'], ['tsx', 'Tuffi a sinistra', 'n'], ['salti', 'Salti', 'n'],
+             ['acc', 'Accelerazioni (oltre 2,5 m/s²)', 'n'], ['dec', 'Decelerazioni (oltre 2,5 m/s²)', 'n'], ['rpe', 'Il tuo sforzo (RPE)', '/10']];
   function fmt(v, u) { if (v == null) return '—'; return (u === 'km/h' || u === '/10' || u === 'min') ? f1(v) : Math.round(v).toLocaleString('it-IT'); }
   function media(a, k) { var s = 0, n = 0; a.forEach(function (x) { if (x[k] != null) { s += x[k]; n++; } }); return n ? s / n : null; }
   /* confronto con la propria media: solo «in linea» o «sopra»; quando è sotto non si scrive niente (la barra e la linea tratteggiata lo mostrano già) */
@@ -112,28 +116,28 @@ td.n,th.n{text-align:right}
   /* ---------- allenamenti e partite ---------- */
   function sedute(el, arr, titolo, intro, etic, vuoto, msgFn) {
     if (!arr || !arr.length) { el.innerHTML = '<div class="card"><h2>' + titolo + '</h2><p class="sub">' + vuoto + '</p></div>'; return; }
-    var st = { m: 'td', i: arr.length - 1 };
+    var st = { m: M[0][0], i: arr.length - 1 };
     function draw() {
       var m = M.filter(function (x) { return x[0] === st.m; })[0], vals = arr.map(function (x) { return x[st.m] == null ? 0 : x[st.m]; });
       var W = 340, H = 150, pl = 8, pb = 22, pt = 14, bw = (W - pl * 2) / arr.length, mx = (Math.max.apply(null, vals) || 1) * 1.1, ab = media(arr, st.m);
       var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(m[1]) + ' per ' + etic + '">';
       if (ab != null) { var ya = pt + (H - pt - pb) * (1 - ab / mx); s += '<line x1="' + pl + '" x2="' + (W - pl) + '" y1="' + ya + '" y2="' + ya + '" stroke="#B9C3D3" stroke-dasharray="3 3"/>'; }
       arr.forEach(function (x, i) {
-        var h = (H - pt - pb) * vals[i] / mx, bx = pl + i * bw + bw * .18, w = bw * .64, r = Math.min(4, w / 2 - 1);
+        var h = (H - pt - pb) * vals[i] / mx, w = Math.min(bw * .64, 44), bx = pl + i * bw + (bw - w) / 2, r = Math.min(4, w / 2 - 1);
         s += '<g data-i="' + i + '" style="cursor:pointer"><rect x="' + (pl + i * bw) + '" y="0" width="' + bw + '" height="' + H + '" fill="transparent"/>' +
           (h > 0 ? '<path d="M' + bx + ' ' + (H - pb) + 'V' + (H - pb - h + r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + '-' + r + 'h' + (w - 2 * r) + 'a' + r + ' ' + r + ' 0 0 1 ' + r + ' ' + r + 'V' + (H - pb) + 'z" fill="' + (i === st.i ? '#0B2A55' : '#2B5DA8') + '" opacity="' + (i === st.i ? 1 : .72) + '"/>' : '') +
           ((arr.length <= 8 || (arr.length - 1 - i) % 2 === 0) ? '<text class="axis" x="' + (bx + w / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + dm(x.iso) + '</text>' : '') + '</g>';
       });
       s += '</svg>';
       var x = arr[st.i], corto = x.min != null && x.min < 45 && etic === 'sedute';
-      var tip = '<div class="tip"><b>' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</b> · ' + m[1] + ': <b>' + fmt(x[st.m], m[2]) + (x[st.m] == null ? '' : ' ' + m[2]) + '</b>' + (ab != null ? ' · tua media: ' + fmt(ab, m[2]) + ' ' + m[2] : '') + '</div>';
+      var tip = '<div class="tip"><b>' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</b> · ' + m[1] + ': <b>' + fmt(x[st.m], m[2]) + (x[st.m] == null || !m[2] ? '' : ' ' + m[2]) + '</b>' + (ab != null ? ' · tua media: ' + fmt(ab, m[2]) + (m[2] ? ' ' + m[2] : '') : '') + '</div>';
       var tiles = '<div class="grid">' + M.map(function (q) {
-        var c = confronto(x[q[0]], media(arr, q[0]), corto);
-        return '<div class="tile"><div class="v">' + fmt(x[q[0]], q[2]) + (x[q[0]] == null ? '' : ' <small>' + q[2] + '</small>') + '</div><div class="l">' + q[1] + '</div>' + (c ? '<div class="d">' + c + '</div>' : '') + '</div>';
+        var c = confronto(x[q[0]], media(arr, q[0]), corto || arr.length < 2);
+        return '<div class="tile"><div class="v">' + fmt(x[q[0]], q[2]) + (x[q[0]] == null || !q[2] ? '' : ' <small>' + q[2] + '</small>') + '</div><div class="l">' + q[1] + '</div>' + (c ? '<div class="d">' + c + '</div>' : '') + '</div>';
       }).join('') + '</div>';
       el.innerHTML = '<div class="msg">' + msgFn(arr) + '</div><div class="card"><h2>' + titolo + '</h2><p class="sub">' + intro + '</p><div class="chips">' +
         M.map(function (q) { return '<button data-m="' + q[0] + '" aria-pressed="' + (q[0] === st.m) + '">' + q[1].replace('Distanza ', 'Dist. ').replace(' (oltre 2 m/s²)', '') + '</button>'; }).join('') + '</div>' + s + tip + '</div>' +
-        '<div class="card"><h2>Dettaglio del ' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</h2><p class="sub">' + (corto ? 'Seduta breve: il confronto con la tua media non è significativo.' : 'Confronto con la tua media di queste ' + etic + '.') + '</p>' + tiles + '</div>';
+        '<div class="card"><h2>Dettaglio del ' + dm(x.iso) + (x.avv ? ' · ' + esc(x.avv) : '') + '</h2><p class="sub">' + (corto ? 'Seduta breve: il confronto con la tua media non è significativo.' : (arr.length < 2 ? 'Quando avrai più ' + etic + ' le confrontiamo con la tua media.' : 'Confronto con la tua media di queste ' + etic + '.')) + '</p>' + tiles + '</div>';
       Array.prototype.forEach.call(el.querySelectorAll('[data-i]'), function (g) { g.onclick = function () { st.i = +g.dataset.i; draw(); }; });
       Array.prototype.forEach.call(el.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { st.m = b.dataset.m; draw(); }; });
     }
@@ -179,14 +183,15 @@ td.n,th.n{text-align:right}
   /* ---------- pagina ---------- */
   function disegna(g, agg) {
     $('ciao').textContent = 'Ciao ' + g.nome + '!';
+    if (g.portiere) M = MGK;
     $('main').innerHTML = '<nav role="tablist" id="tabs"><button role="tab" data-t="all" aria-selected="true">Allenamenti</button><button role="tab" data-t="gare" aria-selected="false">Partite</button>' +
       '<button role="tab" data-t="well" aria-selected="false">Benessere</button><button role="tab" data-t="salti" aria-selected="false">Salti</button></nav>' +
       '<section id="p-all"></section><section id="p-gare" class="hidden"></section><section id="p-well" class="hidden"></section><section id="p-salti" class="hidden"></section>' +
       '<div class="foot">Questi dati sono solo tuoi: nessun compagno può vederli.' + (agg ? '<br>Aggiornati al ' + esc(String(agg).slice(0, 10).split('-').reverse().join('/')) : '') + '</div>';
     sedute($('p-all'), g.allenamenti, 'I tuoi allenamenti', 'Toccando una barra vedi quella seduta. La linea tratteggiata è la tua media.', 'sedute', 'Non ci sono ancora allenamenti completi registrati.',
-      function (a) { var l = a[a.length - 1]; return 'Ultima seduta: <b>' + fmt(l.td, 'm') + ' m</b>' + (l.min != null ? ' in <b>' + Math.round(l.min) + ' minuti</b>' : '') + '. Continua così, ogni seduta costruisce la tua forma.'; });
+      function (a) { var l = a[a.length - 1], dd = g.portiere ? l.d : l.td; return 'Ultima seduta: ' + (dd != null ? '<b>' + fmt(dd, 'm') + ' m</b>' : '') + (l.min != null ? ' in <b>' + Math.round(l.min) + ' minuti</b>' : '') + (g.portiere && l.tuffi != null ? ', <b>' + l.tuffi + ' tuffi</b>' : '') + '. Continua così, ogni seduta costruisce la tua forma.'; });
     sedute($('p-gare'), g.gare, 'Le tue partite', 'Toccando una barra vedi quella partita. La linea tratteggiata è la tua media.', 'partite', 'Non ci sono ancora partite ufficiali registrate (Serie A e Coppa Italia): appena giochi le trovi qui.',
-      function (a) { var b = a.reduce(function (m, x) { return (x.vmax || 0) > (m.vmax || 0) ? x : m; }, a[0]); return b.vmax != null ? 'Il tuo picco di velocità in partita: <b>' + f1(b.vmax) + ' km/h</b> (' + dm(b.iso) + '). Ottimo lavoro.' : 'Ecco le tue partite di questa stagione.'; });
+      function (a) { var b = a.reduce(function (m, x) { return (x.vmax || 0) > (m.vmax || 0) ? x : m; }, a[0]); if (g.portiere) { var t = a.reduce(function (m, x) { return (x.tuffi || 0) > (m.tuffi || 0) ? x : m; }, a[0]); return t.tuffi ? 'Il tuo massimo di tuffi in una partita: <b>' + t.tuffi + '</b> (' + dm(t.iso) + '). Ottimo lavoro.' : 'Ecco le tue partite di questa stagione.'; } return b.vmax != null ? 'Il tuo picco di velocità in partita: <b>' + f1(b.vmax) + ' km/h</b> (' + dm(b.iso) + '). Ottimo lavoro.' : 'Ecco le tue partite di questa stagione.'; });
     benessere($('p-well'), g.wellness);
     salti($('p-salti'), g.salti);
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
