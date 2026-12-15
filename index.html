@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lecce Perf">
-<title>US Lecce · Performance</title>
+<meta name="apple-mobile-web-app-title" content="OASIS Lecce">
+<title>OASIS Lecce</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" href="icon-192-v2.png">
 <script src="config.js"></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
@@ -146,13 +146,13 @@ section[hidden]{display:none}
     if (isIOS && !standalone) {
       box.innerHTML = '<div class="banner info"><b>🔔 Per ricevere le notifiche</b>Aggiungi l\'app alla schermata Home:' +
         '<ol class="steps"><li>tocca <b>Condividi</b> <span style="font-size:17px">⬆️</span> qui sotto in Safari</li>' +
-        '<li>scegli <b>“Aggiungi alla schermata Home”</b></li><li>apri l\'icona <b>Lecce Perf</b> e attiva le notifiche</li></ol></div>';
+        '<li>scegli <b>“Aggiungi alla schermata Home”</b></li><li>apri l\'icona <b>OASIS Lecce</b> e attiva le notifiche</li></ol></div>';
       return;
     }
     if (!('Notification' in window)) { box.innerHTML = ''; return; }
     if (Notification.permission === 'granted') { box.innerHTML = ''; return; }
     if (Notification.permission === 'denied') {
-      box.innerHTML = '<div class="banner err"><b>Notifiche bloccate</b>Riattivale dalle impostazioni del telefono (Notifiche → Lecce Perf).</div>'; return;
+      box.innerHTML = '<div class="banner err"><b>Notifiche bloccate</b>Riattivale dalle impostazioni del telefono (Notifiche → OASIS Lecce).</div>'; return;
     }
     box.innerHTML = '<div class="card"><h2>🔔 Attiva le notifiche</h2><div class="note" style="margin:0">Ti avvisiamo noi quando c\'è da compilare il Morning o l\'RPE, e per gli avvisi dello staff.</div>' +
       '<button class="btn y" id="bNotif">Attiva notifiche</button></div>';
