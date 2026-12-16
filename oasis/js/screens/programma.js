@@ -8,6 +8,7 @@ import { esc, oggiIso, valida, piuGiorni, lunediDi, primoDelMese, piuMesi, daIso
 import { selettore, apriFoglio, vuoto } from '../ui/componenti.js';
 import { ICONE } from '../ui/icone.js';
 import { vai } from '../core/router.js';
+import { titoloConStemmi } from '../ui/stemmi.js';
 
 export const etichettaTipo = (tipo) => t('tipo_' + tipo);
 const FONTI = { staff: 'fonte_staff', calendario_gare: 'fonte_calendario_gare', demo: 'fonte_demo' };
@@ -16,7 +17,7 @@ function rigaEvento(e) {
   return `<li><button type="button" class="evento tipo-${e.tipo}" data-evento="${esc(e.id)}">
     <span class="evento-ora">${e.ora ? esc(e.ora) : e.stato === 'da_confermare' ? '?' : '—'}</span>
     <span class="evento-barra" aria-hidden="true"></span>
-    <span class="evento-cosa"><b>${esc(tl(e.titolo))}</b><small>${esc(etichettaTipo(e.tipo))}${tl(e.luogo) ? ' · ' + esc(tl(e.luogo)) : ''}</small>
+    <span class="evento-cosa"><b>${titoloConStemmi(tl(e.titolo), 18)}</b><small>${esc(etichettaTipo(e.tipo))}${tl(e.luogo) ? ' · ' + esc(tl(e.luogo)) : ''}</small>
       ${e.stato === 'da_confermare' ? `<small class="da-confermare">${esc(t('ev_ora_da_confermare'))}</small>` : ''}</span>
     ${ICONE.destra}</button></li>`;
 }
@@ -27,7 +28,7 @@ export function apriDettaglioEvento(e) {
   const ora = e.ora ? esc(e.ora) : esc(e.stato === 'da_confermare' ? t('ev_ora_da_confermare') : t('ev_tutto_il_giorno'));
   const agg = e.aggiornato ? esc(dataMedia(e.aggiornato.slice(0, 10)) + ' ' + e.aggiornato.slice(11, 16)) : '';
   apriFoglio(`<span class="etichetta-tipo tipo-${e.tipo}">${esc(etichettaTipo(e.tipo))}</span>
-    <h2 class="foglio-titolo">${esc(tl(e.titolo))}</h2>
+    <h2 class="foglio-titolo">${titoloConStemmi(tl(e.titolo), 26)}</h2>
     <dl class="kv">
       ${riga('ev_quando', esc(dataLunga(e.data)), 'programma')}
       ${riga('ev_ora', ora, 'orologio')}
@@ -98,7 +99,7 @@ export default {
         <span class="lt-ora">${esc(e.ora || '—')}</span>
         <button type="button" class="lt-scheda" data-evento="${esc(e.id)}">
           <span class="etichetta-tipo tipo-${e.tipo}">${esc(etichettaTipo(e.tipo))}</span>
-          <b>${esc(tl(e.titolo))}</b>
+          <b>${titoloConStemmi(tl(e.titolo), 20)}</b>
           ${tl(e.luogo) ? `<span class="lt-riga">${ICONE.luogo}${esc(tl(e.luogo))}</span>` : ''}
           ${tl(e.note) ? `<span class="lt-riga">${ICONE.nota}${esc(tl(e.note))}</span>` : ''}
           ${e.stato === 'da_confermare' ? `<span class="da-confermare">${esc(t('ev_ora_da_confermare'))}</span>` : ''}

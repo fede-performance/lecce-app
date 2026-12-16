@@ -7,6 +7,7 @@ import { avvisoDemo, stato } from '../ui/componenti.js';
 import { RPE_V1, RPE_ETICHETTE, SCALA_RPE } from '../questionari/definizioni.js';
 import { etichettaTipo } from './programma.js';
 import { testata, indietro, conferma } from './questionario.js';
+import { titoloConStemmi } from '../ui/stemmi.js';
 
 let scelto = null;
 let appenaInviato = null;
@@ -17,7 +18,7 @@ function intestazioneSeduta(s) {
   return `<div class="r-seduta">
     <span class="r-tipo tipo-${s.tipo}">${esc(etichettaTipo(s.tipo).toUpperCase())}</span>
     <p class="r-quando"><b>${esc(dataMedia(s.data))}</b><span>${esc(s.ora)} – ${esc(s.fine)}</span></p>
-    <p class="r-titolo">${esc(tl(s.titolo))}${s.md ? ` · ${esc(s.md)}` : ''}</p>
+    <p class="r-titolo">${titoloConStemmi(tl(s.titolo), 24)}${s.md ? ` · ${esc(s.md)}` : ''}</p>
   </div>`;
 }
 
@@ -41,7 +42,7 @@ export default {
     const mostrata = attiva || c.sedute.find(x => x.stato === 'non_aperta') || c.sedute[c.sedute.length - 1];
     const s = mostrata.seduta;
     const elenco = c.sedute.length > 1 ? `<section class="riquadro r-elenco"><h2>${esc(t('r_sedute_oggi'))}</h2><ul>${c.sedute.map(x =>
-      `<li${x === mostrata ? ' aria-current="true"' : ''}><span><b>${esc(x.seduta.ora)}</b> ${esc(tl(x.seduta.titolo))}</span>${stato(STATO_ETICHETTA[x.stato])}</li>`).join('')}</ul></section>` : '';
+      `<li${x === mostrata ? ' aria-current="true"' : ''}><span><b>${esc(x.seduta.ora)}</b> ${titoloConStemmi(tl(x.seduta.titolo), 18)}</span>${stato(STATO_ETICHETTA[x.stato])}</li>`).join('')}</ul></section>` : '';
 
     let corpo;
     if (attiva) {

@@ -8,6 +8,7 @@ import { selettore, indicatore, riquadro, vuoto, avvisoDemo } from '../ui/compon
 import { graficoBarre, graficoLinea, graficoRadar } from '../ui/grafici.js';
 import { ICONE } from '../ui/icone.js';
 import { vai } from '../core/router.js';
+import { garaConStemma } from '../ui/stemmi.js';
 
 const METRICHE = [
   { k: 'td_km', nome: 'm_td', breve: 'TD', u: 'u_km', dec: 2, decTot: 1 },
@@ -137,6 +138,7 @@ function vistaGare(gare, par) {
   return `<div class="blocco-gps">
     <label class="campo-scelta"><span>${esc(t('scegli_gara'))}</span>
       <select data-scegli="gara">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? 'selected' : ''}>${esc(dataBreve(x.data))} · ${esc(nomeGara(x))}</option>`).join('')}</select></label>
+    ${g.gara ? `<p class="gara-stemmi">${garaConStemma(tl(g.gara), 28)}</p>` : ''}
     ${riquadro({ titolo: `${nomeGara(g)} · ${dataMedia(g.data)}`, classe: 'intera', corpo: `<div class="indicatori">
       ${indicatore(t('m_minuti'), valoreO(g.minuti, 0), c(g.minuti) ? t('u_min') : '', variazione(g.minuti, media(prima, 'minuti'), t('vs_3_gare')))}
       ${METRICHE.map(mm => indicatore(t(mm.nome), valoreO(g[mm.k], mm.dec), c(g[mm.k]) ? unita(mm) : '', variazione(g[mm.k], media(prima, mm.k), t('vs_3_gare')))).join('')}</div>

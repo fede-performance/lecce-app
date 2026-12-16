@@ -164,3 +164,10 @@ dialog.foglio::backdrop { background: rgba(10, 26, 51, .55); }
 
 /* (fase 22) messaggio di esito dei moduli: errore in rosso, ben visibile */
 .esito-modulo[data-tipo="errore"]:not(:empty) { color: var(--rosso); font-weight: 600; }
+
+/* (16/12/2026) stemmi delle squadre accanto ai nomi delle partite */
+.stemma { display: inline-block; vertical-align: middle; object-fit: contain; margin: 0 5px 2px 0; flex: none; }
+.incontro .stemma:last-child { margin: 0 0 2px 5px; }
+.stemma-vuoto { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #E3E7EE; color: #3A4659; font-weight: 700; line-height: 1; }
+.incontro { white-space: nowrap; }
+.gara-stemmi { margin: 0 0 var(--s2, 8px); font-weight: 700; font-size: 16px; }

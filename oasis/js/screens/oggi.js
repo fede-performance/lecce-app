@@ -6,6 +6,7 @@ import { ICONE } from '../ui/icone.js';
 import { SEZIONI } from '../ui/guscio.js';
 import { etichettaTipo } from './programma.js';
 import { graficoBarre } from '../ui/grafici.js';
+import { garaConStemma } from '../ui/stemmi.js';
 
 const c = (v) => v !== null && v !== undefined && Number.isFinite(v);
 const val = (v, dec, u) => (c(v) ? `${numero(v, dec)}<small>${esc(u)}</small>` : `<span class="muto">${esc(t('dato_non_disponibile'))}</span>`);
@@ -20,7 +21,7 @@ function iTuoiNumeri(gps, vald, radar) {
   const nOk = radar && !radar.portiere ? radar.dimensioni.filter(d => d.stato === 'ok').length : 0;
   const schede = [
     scheda(t('oggi_ultima_seduta'), s ? `<span class="ind-valore">${val(s.td_km, 2, t('u_km'))}</span><span class="ind-sotto">${esc(dataBreve(s.data))}${s.md ? ' · ' + esc(s.md) : ''} · ${esc(t('m_hsr_breve'))} ${c(s.hsr_m) ? numero(s.hsr_m, 0) + ' m' : '—'}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=allenamento'),
-    scheda(t('oggi_ultima_gara'), g ? `<span class="ind-valore">${val(g.td_km, 2, t('u_km'))}</span><span class="ind-sotto">${esc(dataBreve(g.data))} · ${esc(g.gara ? tl(g.gara) : t('gara_senza_nome'))}${c(g.minuti) ? ' · ' + numero(g.minuti, 0) + '′' : ''}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=gare'),
+    scheda(t('oggi_ultima_gara'), g ? `<span class="ind-valore">${val(g.td_km, 2, t('u_km'))}</span><span class="ind-sotto">${esc(dataBreve(g.data))} · ${g.gara ? garaConStemma(tl(g.gara), 16) : esc(t('gara_senza_nome'))}${c(g.minuti) ? ' · ' + numero(g.minuti, 0) + '′' : ''}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=gare'),
     scheda(t('oggi_ultimo_cmj'), u ? `<span class="ind-valore">${val(u.valore, 1, t('u_cm'))}</span><span class="ind-sotto">${esc(dataCompleta(u.data))}${pr ? ' · ' + esc(t('oggi_cmj_diff', { d: differenza(u.valore - pr.valore, 1) })) : ''}</span>` : `<span class="muto">${esc(t('nessun_dato'))}</span>`, '#/id?vista=vald'),
     scheda(t('oggi_radar'), radar ? (radar.portiere ? `<span class="ind-sotto">${esc(t('oggi_radar_portiere'))}</span>` : `<span class="ind-valore">${nOk}<small>/ ${radar.dimensioni.length}</small></span><span class="ind-sotto">${esc(t('oggi_radar_dim', { n: nOk, tot: radar.dimensioni.length }))}</span>`) : `<span class="muto">${esc(t('dato_non_disponibile'))}</span>`, '#/id?vista=radar'),
   ].join('');

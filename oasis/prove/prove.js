@@ -18,6 +18,7 @@ import { memoria } from '../js/core/store.js';
 import profilo from '../js/screens/profilo.js';
 import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
 import { CONFIG } from '../js/config.js';
+import { fileSquadra, stemma, titoloConStemmi, garaConStemma } from '../js/ui/stemmi.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -544,6 +545,18 @@ async function esegui() {
   prova('Memoria: nessuna chiave dell\'app attuale scritta (lecce_c, lecce_cache, lecce_av)', !['lecce_c', 'lecce_cache', 'lecce_av'].some(k => localStorage.getItem(k) !== null));
   fissaOggi(null);
   prova('Funzione piuGiorni attraversa il cambio d\'anno', piuGiorni('2026-12-31', 1) === '2027-01-01');
+
+  // 7. (16/12/2026) stemmi delle squadre: stesso elenco dell'app Staff, nomi scritti in modo diverso, testo protetto
+  prova('Stemmi: varianti dei nomi', fileSquadra('Inter') === 'inter-milan' && fileSquadra('FC Genoa') === 'genoa' && fileSquadra('S.S. Lazio') === 'lazio'
+    && fileSquadra('US Sassuolo') === 'sassuolo' && fileSquadra('Lecce [COP]') === 'lecce' && fileSquadra('Palermo FC') === null && fileSquadra('Dembelè') === null);
+  const tit = titoloConStemmi('Gara · Lecce - Inter');
+  prova('Stemmi: titolo della gara con due stemmi', (tit.match(/<img class="stemma"/g) || []).length === 2 && tit.startsWith('Gara · ') && tit.includes('Lecce - Inter'), tit);
+  prova('Stemmi: titolo non di gara invariato', titoloConStemmi('Allenamento · forza') === 'Allenamento · forza' && titoloConStemmi('Riunione - video') === 'Riunione - video');
+  prova('Stemmi: squadra senza stemma = cerchio con iniziali', stemma('Altamura').includes('stemma-vuoto') && stemma('Altamura').includes('>A<'));
+  prova('Stemmi: testo protetto', !titoloConStemmi('Lecce - <img src=x onerror=alert(1)>').includes('<img src=x') && !garaConStemma('<b>x</b> vs Inter').includes('<b>'));
+  prova('Stemmi: nome di gara libero (dati GPS)', garaConStemma('Lecce vs Inter').includes('inter-milan.png') && garaConStemma('Amichevole') === 'Amichevole');
+  const img = await Promise.all(['lecce', 'inter-milan', 'venezia-fc'].map(f => fetch(new URL(`../assets/stemmi/${f}.png`, import.meta.url)).then(r => r.ok && r.headers.get('content-type')?.includes('png'))));
+  prova('Stemmi: le immagini si caricano', img.every(Boolean), JSON.stringify(img));
 }
 
 esegui().catch(e => prova('Esecuzione delle prove', false, e.stack)).finally(() => {
