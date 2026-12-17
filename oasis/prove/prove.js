@@ -577,6 +577,27 @@ async function esegui() {
   prova('Foto: l\'immagine si carica', fimg);
   const pid = await playerId.disegna({ profilo: { nome: parti[0], cognome: parti.slice(1).join(' ') }, servizio: creaServizioDemo(), rotta: { parametri: {} } }).catch(e => 'ERRORE ' + e.message);
   prova('Foto: la scheda Player ID mostra il ritratto', typeof pid === 'string' && pid.includes('/assets/giocatori/'), String(pid).slice(0, 200));
+
+  // 9. (17/12/2026) icone OASIS «OEP» per l'app atleti e per il collegamento «OASIS Staff» (non più lo stemma del Lecce)
+  const png = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => !!b && b.byteLength > 500
+    && new Uint8Array(b)[1] === 0x50 && new Uint8Array(b)[2] === 0x4E && new Uint8Array(b)[3] === 0x47).catch(() => false);
+  for (const [nome, url] of [['app atleti', '../manifest.webmanifest'], ['OASIS Staff', '../../staff/manifest.webmanifest']]) {
+    const base = new URL(url, location.href);
+    const m = await fetch(base).then(r => r.json()).catch(() => null);
+    const icone = (m && m.icons) || [];
+    prova(`Icone (${nome}): solo icone OEP, con la versione maskable`, icone.length === 3 && icone.every(i => /assets\/icone\/oep-/.test(i.src))
+      && icone.some(i => i.purpose === 'maskable'), JSON.stringify(icone));
+    let tutte = true;
+    for (const i of icone) tutte = tutte && await png(new URL(i.src, base).href);
+    prova(`Icone (${nome}): ogni icona si carica ed è un PNG`, icone.length && tutte);
+  }
+  const html = await fetch('../index.html').then(r => r.text()).catch(() => '');
+  const apple = (html.match(/rel="apple-touch-icon" href="([^"]+)"/) || [])[1] || '';
+  prova('Icone: iPhone usa l\'icona OEP da 180 pixel', apple.includes('oep-apple-180.png') && await png(new URL(apple, new URL('../', location.href)).href), apple);
+  const staff = await fetch('../../staff/index.html').then(r => r.text()).catch(() => '');
+  prova('OASIS Staff: titolo, icona iPhone e logo OASIS, nessuno stemma del Lecce', staff.includes('<title>OASIS Staff</title>')
+    && staff.includes('oep-apple-180.png') && staff.includes('oep-512.png') && !staff.includes('crest.png')
+    && staff.includes('https://performance-lab-ff.streamlit.app/'));
 }
 
 esegui().catch(e => prova('Esecuzione delle prove', false, e.stack)).finally(() => {
