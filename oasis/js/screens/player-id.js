@@ -9,6 +9,7 @@ import { graficoBarre, graficoLinea, graficoRadar } from '../ui/grafici.js';
 import { ICONE } from '../ui/icone.js';
 import { vai } from '../core/router.js';
 import { garaConStemma } from '../ui/stemmi.js';
+import { fotoGiocatore, CREDIT_FOTO } from '../ui/foto.js';
 
 const METRICHE = [
   { k: 'td_km', nome: 'm_td', breve: 'TD', u: 'u_km', dec: 2, decTot: 1 },
@@ -50,7 +51,7 @@ const scegliMetrica = (attiva) => selettore('metrica', METRICHE.map(m => [m.k, m
 function cartaIdentita(p) {
   const v = (x, u = '') => (x === null || x === undefined || x === '' ? `<span class="da-inserire">${esc(t('da_inserire'))}</span>` : esc(x) + (u ? ' ' + u : ''));
   return `<section class="carta-id intera" aria-labelledby="nome-giocatore">
-    <div class="carta-foto">${p.foto_url ? `<img src="${esc(p.foto_url)}" alt="">` : `<span class="iniziali" aria-hidden="true">${esc(p.nome[0] + p.cognome[0])}</span><small>${esc(t('id_foto_assente'))}</small>`}</div>
+    <div class="carta-foto">${fotoGiocatore(p) ? `<img src="${esc(fotoGiocatore(p))}" alt="" title="${p.foto_url ? '' : esc(CREDIT_FOTO)}">` : `<span class="iniziali" aria-hidden="true">${esc(p.nome[0] + p.cognome[0])}</span><small>${esc(t('id_foto_assente'))}</small>`}</div>
     <div class="carta-nome">
       <span class="carta-numero" aria-label="${esc(t('id_numero'))}">${p.numero ?? '—'}</span>
       <h1 id="nome-giocatore">${esc(p.nome)} <b>${esc(p.cognome)}</b></h1>

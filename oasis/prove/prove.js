@@ -19,6 +19,8 @@ import profilo from '../js/screens/profilo.js';
 import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
 import { CONFIG } from '../js/config.js';
 import { fileSquadra, stemma, titoloConStemmi, garaConStemma } from '../js/ui/stemmi.js';
+import { fotoGiocatore, chiaveNome } from '../js/ui/foto.js';
+import { FOTO } from '../js/ui/foto-elenco.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -548,15 +550,33 @@ async function esegui() {
 
   // 7. (16/12/2026) stemmi delle squadre: stesso elenco dell'app Staff, nomi scritti in modo diverso, testo protetto
   prova('Stemmi: varianti dei nomi', fileSquadra('Inter') === 'inter-milan' && fileSquadra('FC Genoa') === 'genoa' && fileSquadra('S.S. Lazio') === 'lazio'
-    && fileSquadra('US Sassuolo') === 'sassuolo' && fileSquadra('Lecce [COP]') === 'lecce' && fileSquadra('Palermo FC') === null && fileSquadra('Dembelè') === null);
+    && fileSquadra('US Sassuolo') === 'sassuolo' && fileSquadra('Lecce [COP]') === 'lecce' && fileSquadra('Palermo FC') === 'palermo-fc' && fileSquadra('Palermo') === 'palermo-fc'
+    && fileSquadra('Dembelè') === null && fileSquadra('Nk Bistrica') === null);
   const tit = titoloConStemmi('Gara · Lecce - Inter');
   prova('Stemmi: titolo della gara con due stemmi', (tit.match(/<img class="stemma"/g) || []).length === 2 && tit.startsWith('Gara · ') && tit.includes('Lecce - Inter'), tit);
   prova('Stemmi: titolo non di gara invariato', titoloConStemmi('Allenamento · forza') === 'Allenamento · forza' && titoloConStemmi('Riunione - video') === 'Riunione - video');
-  prova('Stemmi: squadra senza stemma = cerchio con iniziali', stemma('Altamura').includes('stemma-vuoto') && stemma('Altamura').includes('>A<'));
+  prova('Stemmi: squadra senza stemma = cerchio con iniziali', stemma('Nk Bistrica').includes('stemma-vuoto') && stemma('Nk Bistrica').includes('>NB<'));
+  prova('Stemmi da FootyLogos (17/12/2026): Palermo, Altamura, Monopoli, Haladas, Istra', ['Palermo', 'Altamura', 'Monopoli', 'Haladas', 'Nk Istra'].every(n => fileSquadra(n)));
   prova('Stemmi: testo protetto', !titoloConStemmi('Lecce - <img src=x onerror=alert(1)>').includes('<img src=x') && !garaConStemma('<b>x</b> vs Inter').includes('<b>'));
   prova('Stemmi: nome di gara libero (dati GPS)', garaConStemma('Lecce vs Inter').includes('inter-milan.png') && garaConStemma('Amichevole') === 'Amichevole');
   const img = await Promise.all(['lecce', 'inter-milan', 'venezia-fc'].map(f => fetch(new URL(`../assets/stemmi/${f}.png`, import.meta.url)).then(r => r.ok && r.headers.get('content-type')?.includes('png'))));
   prova('Stemmi: le immagini si caricano', img.every(Boolean), JSON.stringify(img));
+
+  // 8. (17/12/2026) foto del giocatore collegato: ritratto conservato nell'app, la foto del server ha la precedenza
+  prova('Foto: chiave del nome uguale a quella dell\'app Staff', chiaveNome('Berisha Medøn') === 'berisha-medon' && chiaveNome('Medon  BERISHA') === 'berisha-medon'
+    && chiaveNome('Dembelè Ali') === 'ali-dembele' && chiaveNome('') === '');
+  prova('Foto: elenco con almeno 20 giocatori, ogni file in .webp', Object.keys(FOTO).length >= 20 && Object.values(FOTO).every(f => /^[a-z0-9-]+\.webp$/.test(f)));
+  const unaChiave = Object.keys(FOTO)[0], parti = unaChiave.split('-');
+  const trovata = fotoGiocatore({ nome: parti[0], cognome: parti.slice(1).join(' ') });
+  prova('Foto: il giocatore collegato trova il suo ritratto (anche con nome e cognome invertiti)', !!trovata && trovata.endsWith('/assets/giocatori/' + FOTO[unaChiave]), trovata);
+  prova('Foto: nessun ritratto per un nome sconosciuto o per la demo', fotoGiocatore({ nome: 'Demo', cognome: 'Prova' }) === null && fotoGiocatore(null) === null);
+  prova('Foto: quella del server (caricata dallo staff) ha la precedenza', fotoGiocatore({ nome: parti[0], cognome: parti.slice(1).join(' '), foto_url: 'https://x.test/f.jpg' }) === 'https://x.test/f.jpg');
+  // si controlla il contenuto (RIFF…WEBP), non il tipo dichiarato: il server di prova del PC non conosce .webp, GitHub Pages sì
+  const fimg = await fetch(trovata).then(r => r.ok ? r.arrayBuffer() : null).then(b => !!b && b.byteLength > 1000
+    && new TextDecoder().decode(new Uint8Array(b).slice(0, 4)) === 'RIFF' && new TextDecoder().decode(new Uint8Array(b).slice(8, 12)) === 'WEBP').catch(() => false);
+  prova('Foto: l\'immagine si carica', fimg);
+  const pid = await playerId.disegna({ profilo: { nome: parti[0], cognome: parti.slice(1).join(' ') }, servizio: creaServizioDemo(), rotta: { parametri: {} } }).catch(e => 'ERRORE ' + e.message);
+  prova('Foto: la scheda Player ID mostra il ritratto', typeof pid === 'string' && pid.includes('/assets/giocatori/'), String(pid).slice(0, 200));
 }
 
 esegui().catch(e => prova('Esecuzione delle prove', false, e.stack)).finally(() => {

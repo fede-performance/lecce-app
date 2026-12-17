@@ -10,6 +10,7 @@ import { avviaRouter, rottaAttuale, vai } from './core/router.js';
 import { servizio, scegliModalita, eDemo } from './data/servizio.js';
 import { tokenPresente } from './data/real/servizio-reale.js';
 import { disegnaGuscio, segnaSezione } from './ui/guscio.js';
+import { fotoGiocatore } from './ui/foto.js';
 import { errore, caricamento } from './ui/componenti.js';
 import { attivaGrafici } from './ui/grafici.js';
 
@@ -62,7 +63,7 @@ async function disegna() {
   if (rotta.sezione === 'accesso') {
     radice.innerHTML = `<div id="pagina" class="pagina-accesso"></div>`;
   } else if (!radice.querySelector('.app')) {
-    disegnaGuscio(radice, { iniziali: profiloGiocatore ? profiloGiocatore.nome[0] + profiloGiocatore.cognome[0] : '··' });
+    disegnaGuscio(radice, { iniziali: profiloGiocatore ? profiloGiocatore.nome[0] + profiloGiocatore.cognome[0] : '··', foto: fotoGiocatore(profiloGiocatore) });
   }
   segnaSezione(radice, MENU[rotta.sezione] !== undefined ? MENU[rotta.sezione] : rotta.sezione);
   // Il contenuto nuovo va in un contenitore NUOVO, messo al posto del vecchio solo quando è pronto:

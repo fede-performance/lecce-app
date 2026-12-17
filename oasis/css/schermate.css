@@ -175,7 +175,7 @@
 .carta-id::before { content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgba(24, 212, 240, .07); }
 .carta-foto { width: 96px; height: 120px; border-radius: 12px; background: var(--navy-2); border: 1px dashed var(--navy-linea); display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 6px; overflow: hidden; }
-.carta-foto img { width: 100%; height: 100%; object-fit: cover; }
+.carta-foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .carta-foto .iniziali { font-family: var(--font-titoli); font-weight: 800; font-size: 30px; color: var(--testo-menu); }
 .carta-foto small { font-size: 10px; line-height: 1.2; color: var(--testo-menu-2); }
 .carta-nome { position: relative; align-self: center; }

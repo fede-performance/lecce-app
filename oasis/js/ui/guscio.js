@@ -23,7 +23,7 @@ export const SEZIONI = [
   { id: 'id', icona: 'id', testo: 'n_id' },
 ];
 
-export function disegnaGuscio(radice, { iniziali }) {
+export function disegnaGuscio(radice, { iniziali, foto }) {
   const l = lingua();
   const bl = bollino();
   const nonLetti = store.get('nonLetti');
@@ -47,7 +47,7 @@ export function disegnaGuscio(radice, { iniziali }) {
         <div class="lingue" role="group" aria-label="${esc(t('cambia_lingua'))}">
           ${['it', 'en'].map(x => `<button type="button" data-lingua="${x}" aria-pressed="${x === l}" lang="${x}" title="${esc(t('lingua_' + x))}">${x.toUpperCase()}</button>`).join('')}
         </div>
-        <a class="avatar" href="#/profilo" aria-label="${esc(t('profilo'))}" title="${esc(t('profilo'))}">${esc(iniziali)}</a>
+        <a class="avatar" href="#/profilo" aria-label="${esc(t('profilo'))}" title="${esc(t('profilo'))}">${foto ? `<img src="${esc(foto)}" alt="">` : esc(iniziali)}</a>
       </header>
       <main id="contenuto" class="principale" tabindex="-1">
         ${bl ? `<p class="striscia-demo"><b>${esc(bl.b)}</b>${esc(bl.s)}</p>` : ''}
