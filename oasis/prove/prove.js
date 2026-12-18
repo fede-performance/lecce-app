@@ -19,8 +19,8 @@ import profilo from '../js/screens/profilo.js';
 import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
 import { CONFIG } from '../js/config.js';
 import { fileSquadra, stemma, titoloConStemmi, garaConStemma } from '../js/ui/stemmi.js';
-import { fotoGiocatore, chiaveNome } from '../js/ui/foto.js';
-import { FOTO } from '../js/ui/foto-elenco.js';
+import { fotoGiocatore, chiaveNome, creditFoto } from '../js/ui/foto.js';
+import { FOTO, FONTI } from '../js/ui/foto-elenco.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -570,7 +570,11 @@ async function esegui() {
   const trovata = fotoGiocatore({ nome: parti[0], cognome: parti.slice(1).join(' ') });
   prova('Foto: il giocatore collegato trova il suo ritratto (anche con nome e cognome invertiti)', !!trovata && trovata.endsWith('/assets/giocatori/' + FOTO[unaChiave]), trovata);
   prova('Foto: nessun ritratto per un nome sconosciuto o per la demo', fotoGiocatore({ nome: 'Demo', cognome: 'Prova' }) === null && fotoGiocatore(null) === null);
-  prova('Foto: quella del server (caricata dallo staff) ha la precedenza', fotoGiocatore({ nome: parti[0], cognome: parti.slice(1).join(' '), foto_url: 'https://x.test/f.jpg' }) === 'https://x.test/f.jpg');
+  // (18/12/2026) il ritratto ha la precedenza; la foto del server vale solo per chi non ha un ritratto
+  prova('Foto: il ritratto ha la precedenza sulla foto caricata dallo staff', fotoGiocatore({ nome: parti[0], cognome: parti.slice(1).join(' '), foto_url: 'https://x.test/f.jpg' }) === trovata);
+  prova('Foto: senza ritratto si usa la foto del server', fotoGiocatore({ nome: 'Demo', cognome: 'Prova', foto_url: 'https://x.test/f.jpg' }) === 'https://x.test/f.jpg');
+  prova('Foto: le 3 foto del club ci sono (Esposito Sebastian, Kaba, Borbei)', ['esposito-sebastian', 'kaba-mohamed', 'alexandru-borbei'].every(k => FOTO[k] && FONTI[FOTO[k]] === 'club'));
+  prova('Foto: didascalia secondo la fonte', creditFoto({ nome: 'Mohamed', cognome: 'Kaba' }) === 'Foto: U.S. Lecce' && creditFoto({ nome: parti[0], cognome: parti.slice(1).join(' ') }) === (FONTI[FOTO[unaChiave]] === 'club' ? 'Foto: U.S. Lecce' : 'Foto: FootyLogos.com') && creditFoto({ nome: 'Demo', cognome: 'Prova' }) === '');
   // si controlla il contenuto (RIFF…WEBP), non il tipo dichiarato: il server di prova del PC non conosce .webp, GitHub Pages sì
   const fimg = await fetch(trovata).then(r => r.ok ? r.arrayBuffer() : null).then(b => !!b && b.byteLength > 1000
     && new TextDecoder().decode(new Uint8Array(b).slice(0, 4)) === 'RIFF' && new TextDecoder().decode(new Uint8Array(b).slice(8, 12)) === 'WEBP').catch(() => false);

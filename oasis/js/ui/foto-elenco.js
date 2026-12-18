@@ -1,6 +1,7 @@
 // GENERATO da strumenti\aggiorna_immagini_footylogos.py (app Staff). Non modificare a mano.
 // Ritratti da FootyLogos.com (credit FootyLogos.com); i diritti restano dei rispettivi titolari.
 export const FOTO = {
+"alexandru-borbei": "alexandru-borbei.webp",
 "ali-dembele": "ali-dembele.webp",
 "amar-fatah": "amar-fatah.webp",
 "antonino-gallo": "antonino-gallo.webp",
@@ -8,6 +9,7 @@ export const FOTO = {
 "berisha-medon": "berisha-medon.webp",
 "bleve": "bleve-marco.webp",
 "bleve-marco": "bleve-marco.webp",
+"borbei": "alexandru-borbei.webp",
 "corrie-ndaba": "corrie-ndaba.webp",
 "coulibaly": "coulibaly-lassana.webp",
 "coulibaly-lassana": "coulibaly-lassana.webp",
@@ -15,6 +17,8 @@ export const FOTO = {
 "dembele": "ali-dembele.webp",
 "dri-n": "konan-ndri.webp",
 "elijah-scott": "elijah-scott.webp",
+"esposito": "esposito-sebastian.webp",
+"esposito-sebastian": "esposito-sebastian.webp",
 "esteban": "esteban-paco.webp",
 "esteban-paco": "esteban-paco.webp",
 "falcone": "falcone-wladimiro.webp",
@@ -40,6 +44,8 @@ export const FOTO = {
 "jamil-siebert": "jamil-siebert.webp",
 "jean": "gaby-jean.webp",
 "joel-monteiro": "joel-monteiro.webp",
+"kaba": "kaba-mohamed.webp",
+"kaba-mohamed": "kaba-mohamed.webp",
 "konan-ndri": "konan-ndri.webp",
 "kovac": "kovac-niko.webp",
 "kovac-niko": "kovac-niko.webp",
@@ -62,3 +68,39 @@ export const FOTO = {
 "tiago": "gabriel-tiago.webp",
 "veiga": "danilo-veiga.webp"
 };
+// fonte di ogni file: «footylogos» o «club» (foto ufficiale U.S. Lecce)
+export const FONTI = {
+"alexandru-borbei.webp": "club",
+"ali-dembele.webp": "footylogos",
+"amar-fatah.webp": "footylogos",
+"antonino-gallo.webp": "footylogos",
+"berisha-medon.webp": "footylogos",
+"bleve-marco.webp": "footylogos",
+"corrie-ndaba.webp": "footylogos",
+"coulibaly-lassana.webp": "footylogos",
+"danilo-veiga.webp": "footylogos",
+"elijah-scott.webp": "footylogos",
+"esposito-sebastian.webp": "club",
+"esteban-paco.webp": "footylogos",
+"falcone-wladimiro.webp": "footylogos",
+"fofana-sadik.webp": "footylogos",
+"gabriel-tiago.webp": "footylogos",
+"gaby-jean.webp": "footylogos",
+"gandelman-omri.webp": "footylogos",
+"gaspar-kialonda.webp": "footylogos",
+"geubbels-willem.webp": "footylogos",
+"gorter-olaf.webp": "footylogos",
+"ilic-ivan.webp": "footylogos",
+"jamil-siebert.webp": "footylogos",
+"joel-monteiro.webp": "footylogos",
+"kaba-mohamed.webp": "club",
+"konan-ndri.webp": "footylogos",
+"kovac-niko.webp": "footylogos",
+"maleh-youssef.webp": "footylogos",
+"ngom-oumar.webp": "footylogos",
+"nikola-stulic.webp": "footylogos",
+"onyemachi.webp": "footylogos",
+"penev-plamen.webp": "footylogos",
+"pierotti-santiago.webp": "footylogos"
+};
+export const CREDIT = {"footylogos": "Foto: FootyLogos.com", "club": "Foto: U.S. Lecce"};
