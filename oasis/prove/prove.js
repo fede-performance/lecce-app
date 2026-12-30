@@ -21,6 +21,7 @@ import { CONFIG } from '../js/config.js';
 import { fileSquadra, stemma, titoloConStemmi, garaConStemma } from '../js/ui/stemmi.js';
 import { fotoGiocatore, chiaveNome, creditFoto } from '../js/ui/foto.js';
 import { FOTO, FONTI } from '../js/ui/foto-elenco.js';
+import { ambiente, statoDiBase, daB64u as daB64uNotifiche } from '../js/core/notifiche.js';
 
 const risultati = [];
 const prova = (nome, ok, dettaglio = '') => risultati.push({ nome, ok: !!ok, dettaglio });
@@ -602,6 +603,44 @@ async function esegui() {
   prova('OASIS Staff: titolo, icona iPhone e logo OASIS, nessuno stemma del Lecce', staff.includes('<title>OASIS Staff</title>')
     && staff.includes('oep-apple-180.png') && staff.includes('oep-512.png') && !staff.includes('crest.png')
     && staff.includes('https://performance-lab-ff.streamlit.app/'));
+
+  // 10. (30/12/2026) notifiche OASIS: stato del telefono, service worker senza cache, riquadro solo con i dati reali
+  const finta = (o = {}) => ({ navigator: { userAgent: o.ua || 'Mozilla/5.0 (Linux; Android 14)', standalone: o.standalone, platform: o.platform || 'Linux',
+      maxTouchPoints: o.touch || 0, ...(o.sw === false ? {} : { serviceWorker: {} }) },
+    ...(o.push === false ? {} : { PushManager: function () {} }), ...(o.notif === false ? {} : { Notification: { permission: o.permesso || 'default' } }),
+    matchMedia: () => ({ matches: !!o.standaloneMedia }) });
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X)';
+  const casi = [
+    ['iPhone in Safari (non sulla schermata Home)', finta({ ua: IPHONE }), 'ios_home'],
+    ['iPhone dalla schermata Home', finta({ ua: IPHONE, standalone: true }), 'pronte'],
+    ['iPad che si presenta come Mac, in Safari', finta({ ua: 'Mozilla/5.0 (Macintosh)', platform: 'MacIntel', touch: 5 }), 'ios_home'],
+    ['iPhone vecchio (iOS < 16.4) dalla Home: senza PushManager', finta({ ua: IPHONE, standalone: true, push: false }), 'non_supportate'],
+    ['Android con Chrome', finta(), 'pronte'],
+    ['Android installata (display standalone)', finta({ standaloneMedia: true, permesso: 'granted' }), 'pronte'],
+    ['permesso negato', finta({ permesso: 'denied' }), 'bloccate'],
+    ['browser senza service worker', finta({ sw: false }), 'non_supportate'],
+    ['browser senza Notification', finta({ notif: false }), 'non_supportate'],
+  ];
+  for (const [nome, w, atteso] of casi) prova(`Notifiche: ${nome} → ${atteso}`, statoDiBase(ambiente(w)) === atteso, statoDiBase(ambiente(w)));
+  const chiaveProva = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8';
+  const bytes = daB64uNotifiche(chiaveProva);
+  prova('Notifiche: chiave del server convertita in 65 byte (0x04…)', bytes.length === 65 && bytes[0] === 4);
+  const sw = await fetch('../sw-notifiche.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
+  const codiceSw = sw.split('\n').filter(r => !r.trim().startsWith('//')).join('\n');
+  prova('Service worker delle notifiche: esiste, gestisce push e clic', /addEventListener\('push'/.test(codiceSw) && /addEventListener\('notificationclick'/.test(codiceSw));
+  prova('Service worker delle notifiche: nessuna cache e nessuna intercettazione della rete',
+    sw.length > 0 && !/addEventListener\('fetch'/.test(codiceSw) && !/caches\./.test(codiceSw) && !/importScripts/.test(codiceSw));
+  prova('Service worker delle notifiche: apre solo le schermate previste', /home: '#\/oggi', morning: '#\/morning', rpe: '#\/rpe', avvisi: '#\/avvisi'/.test(codiceSw));
+  const indice = await fetch('../index.html').then(r => r.text()).catch(() => '');
+  const cspPagina = (indice.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  prova('Notifiche: la protezione della pagina (CSP) resta senza indirizzi di terzi',
+    cspPagina.includes("script-src 'self';") && !/onesignal|googleapis|apple\.com|mozilla/i.test(cspPagina), cspPagina);
+  const modalitaNotifiche = modalitaAttiva();
+  scegliModalita('demo');
+  const avv = (await import('../js/screens/avvisi.js')).default;
+  const htmlAvvisiDemo = await avv.disegna({ rotta: { parti: [], parametri: {} }, servizio: creaServizioDemo() });
+  prova('Notifiche: nella demo il riquadro non compare (la demo non iscrive telefoni)', !htmlAvvisiDemo.includes('riquadro-notifiche'));
+  scegliModalita(modalitaNotifiche);
 }
 
 esegui().catch(e => prova('Esecuzione delle prove', false, e.stack)).finally(() => {

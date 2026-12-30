@@ -291,3 +291,4 @@
 .elenco-passkey li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .elenco-passkey li.muto { border-style: dashed; }
 .etichetta-pk { align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--cyan-scuro); }
+#riquadro-notifiche { margin-bottom: var(--s4); }   /* (30/12/2026) notifiche OASIS: spazio prima dei filtri degli avvisi */

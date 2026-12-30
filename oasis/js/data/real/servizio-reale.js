@@ -161,6 +161,12 @@ export async function togliPasskey(id) {
   return r;
 }
 
+// (30/12/2026) notifiche OASIS: stato e chiave pubblica del server, iscrizione e prova di QUESTO telefono
+export const statoNotifiche = () => chiama('GET', '/v1/atleta/notifiche');
+export const iscriviNotifiche = (iscrizione) => chiama('POST', '/v1/atleta/notifiche/iscrivi', iscrizione);
+export const disiscriviNotifiche = (endpoint) => chiama('POST', '/v1/atleta/notifiche/disiscrivi', { endpoint });
+export const provaNotifiche = () => chiama('POST', '/v1/atleta/notifiche/prova', {});
+
 export async function scollegaTelefono() {
   try { await chiama('POST', '/v1/atleta/esci'); } finally { memoria.togli(CHIAVE_TOKEN); richiestaSport = null; }
 }
