@@ -53,11 +53,9 @@ async function esegui() {
   window.fetch = fetchOriginale;
   prova('Servizio reale: nessuna chiamata di rete', chiamate === 0, `chiamate=${chiamate}`);
   prova('Servizio reale: ogni metodo risponde NON_COLLEGATO', esitiReali.every(e => e.status === 'rejected' && e.reason.codice === 'NON_COLLEGATO'));
-  // «avvisi» è un elenco vuoto per scelta (il nuovo sistema non ha ancora avvisi): tutti gli altri metodi sono rifiutati
-  prova('Servizio reale con l\'API ma senza telefono collegato: ogni metodo rifiutato (avvisi = elenco vuoto), nessuna chiamata', !tokenPrima
-    && esitiSenzaToken.length === METODI_SERVIZIO.length && METODI_SERVIZIO.every((m, i) => m === 'avvisi'
-      ? esitiSenzaToken[i].status === 'fulfilled' && Array.isArray(esitiSenzaToken[i].value) && !esitiSenzaToken[i].value.length
-      : esitiSenzaToken[i].status === 'rejected'));
+  // (31/12/2026) anche gli avvisi ora vengono dal server: senza telefono collegato ogni metodo è rifiutato
+  prova('Servizio reale con l\'API ma senza telefono collegato: ogni metodo rifiutato, nessuna chiamata', !tokenPrima
+    && esitiSenzaToken.length === METODI_SERVIZIO.length && esitiSenzaToken.every(e => e.status === 'rejected'));
   prova('Rilascio: API di produzione in https, modalità reale fuori dal PC', /^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(CONFIG.api || '') && CONFIG.modalita === 'reale');
   const csp = (await (await fetchOriginale('../index.html', { cache: 'no-store' })).text()).match(/connect-src ([^;]+);/);
   prova('Rilascio: la CSP ammette solo questo sito e l\'API di produzione (niente localhost)', !!csp && csp[1].trim() === `'self' ${CONFIG.api}`, csp && csp[1]);

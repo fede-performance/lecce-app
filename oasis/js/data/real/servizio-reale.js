@@ -9,8 +9,8 @@
 //
 // Metodi collegati: profilo, oggi, eventi (sedute), rpeContesto, inviaMorning, morningDaCorreggere, inviaRpe,
 // gps, vald (da GET /v1/atleta/sport, dall'11/12/2026) e radar (GET /v1/atleta/radar: calcolato SOLO dal server).
-// Non ancora collegati (rispondono «non collegato»): programmiPalestra, segnaAvviso, segnaTuttiLetti.
-// avvisi: il nuovo sistema non ha ancora avvisi, quindi l'elenco è vuoto.
+// (31/12/2026) avvisi dello staff collegati: avvisi, segnaAvviso, segnaTuttiLetti (GET/POST /v1/atleta/avvisi…).
+// Non ancora collegato (risponde «non collegato»): programmiPalestra.
 import { CONFIG } from '../../config.js';
 import { memoria } from '../../core/store.js';
 import { sceltaZona } from '../../questionari/bodymap-dati.js';
@@ -177,9 +177,9 @@ export function creaServizioReale() {
     profilo: () => chiama('GET', '/v1/atleta/profilo'),
     oggi: () => chiama('GET', '/v1/atleta/oggi'),
     eventi: (dal, al) => chiama('GET', `/v1/atleta/eventi?dal=${encodeURIComponent(dal)}&al=${encodeURIComponent(al)}`),
-    avvisi: () => Promise.resolve([]),
-    segnaAvviso: non('segnaAvviso'),
-    segnaTuttiLetti: non('segnaTuttiLetti'),
+    avvisi: () => chiama('GET', '/v1/atleta/avvisi'),
+    segnaAvviso: (id, letto) => chiama('POST', '/v1/atleta/avvisi/letto', { id, letto: !!letto }),
+    segnaTuttiLetti: () => chiama('POST', '/v1/atleta/avvisi/tutti-letti', {}),
     programmiPalestra: non('programmiPalestra'),
     gps: () => sportAtleta().then(daSportASedute),
     vald: () => sportAtleta().then(daSaltiAVald),

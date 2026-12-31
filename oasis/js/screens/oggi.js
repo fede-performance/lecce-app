@@ -48,7 +48,7 @@ export default {
   async disegna({ servizio, profilo }) {
     const oggi = oggiIso(), ora = oraAdesso();
     // i dati sportivi non devono bloccare la pagina: se non rispondono, il riquadro lo dice e il resto funziona
-    const [st, eventi, avvisi, gps, vald, radar] = await Promise.all([servizio.oggi(), servizio.eventi(oggi, piuGiorni(oggi, 21)), servizio.avvisi(),
+    const [st, eventi, avvisi, gps, vald, radar] = await Promise.all([servizio.oggi(), servizio.eventi(oggi, piuGiorni(oggi, 21)), servizio.avvisi().catch(() => []),
       servizio.gps().catch(() => null), servizio.vald().catch(() => null), servizio.radar().catch(() => null)]);
     const diOggi = eventi.filter(e => e.data === oggi);
     const md = diOggi.find(e => e.md)?.md;
