@@ -10,6 +10,7 @@ export default {
   lingua_en: 'English',
   lingua_es: 'Español',
   lingua_de: 'Deutsch',
+  lingua_fr: 'Français',
   cambia_lingua: 'Change language',
   profilo: 'My profile',
   menu_principale: 'Main menu',
