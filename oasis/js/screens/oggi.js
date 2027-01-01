@@ -6,7 +6,7 @@ import { ICONE } from '../ui/icone.js';
 import { SEZIONI } from '../ui/guscio.js';
 import { etichettaTipo } from './programma.js';
 import { graficoBarre } from '../ui/grafici.js';
-import { garaConStemma } from '../ui/stemmi.js';
+import { garaConStemma, stemma, avversaria } from '../ui/stemmi.js';
 
 const c = (v) => v !== null && v !== undefined && Number.isFinite(v);
 const val = (v, dec, u) => (c(v) ? `${numero(v, dec)}<small>${esc(u)}</small>` : `<span class="muto">${esc(t('dato_non_disponibile'))}</span>`);
@@ -53,6 +53,15 @@ export default {
     const diOggi = eventi.filter(e => e.data === oggi);
     const md = diOggi.find(e => e.md)?.md;
     const prossimo = eventi.find(e => e.tipo !== 'riposo' && (e.data > oggi || (e.data === oggi && (e.ora || '99:99') >= ora)));
+    // (01/01/2027) prossima gara entro 7 giorni, con lo stemma dell'avversaria nella scheda in alto
+    const gara = eventi.find(e => e.tipo === 'gara' && e.data >= oggi && e.data <= piuGiorni(oggi, 7));
+    const avvGara = gara ? avversaria(tl(gara.titolo), gara.campo) : null;
+    const fasciaGara = gara ? `<button type="button" class="giornata-gara" data-evento="${esc(gara.id)}">
+        ${avvGara ? `<span class="gg-stemma">${stemma(avvGara, 40)}</span>` : ''}
+        <span class="gg-testo"><small>${esc(t('prossima_gara'))}</small><b>${esc(avvGara || tl(gara.titolo))}</b>
+          <span>${esc([gara.data === oggi ? t('oggi_etichetta') : giornoSett(gara.data) + ' ' + dataBreve(gara.data),
+            gara.ora || t('ev_ora_da_confermare'), gara.campo ? t(gara.campo === 'casa' ? 'ev_casa' : 'ev_trasferta') : ''].filter(Boolean).join(' · '))}</span></span>
+      </button>` : '';
     const importanti = avvisi.filter(a => !a.letto && a.priorita === 'alta' && !(a.scadenza && a.scadenza < oggi));
 
     const sm = statoMorning(st.morning, ora), sr = statoRpe(st.rpe, ora);
@@ -72,6 +81,7 @@ export default {
       </div>
       ${md ? `<div class="giornata-md" aria-label="MD"><span>${esc(md)}</span></div>` : ''}
       ${diOggi.length ? `<ul class="giornata-eventi">${diOggi.map(e => `<li><i class="pallino tipo-${e.tipo}" aria-hidden="true"></i><b>${esc(e.ora || '—')}</b> ${esc(tl(e.titolo))}</li>`).join('')}</ul>` : ''}
+      ${fasciaGara}
     </section>`;
 
     const compito = (icona, titolo, riga, s, extra) => `<div class="compito">
@@ -111,11 +121,11 @@ export default {
     </div>`;
   },
   collega(pagina, ctx) {
-    pagina.querySelector('[data-evento]')?.addEventListener('click', async (e) => {
+    pagina.querySelectorAll('[data-evento]').forEach(b => b.addEventListener('click', async (e) => {
       const id = e.currentTarget.dataset.evento;
       const { apriDettaglioEvento } = await import('./programma.js');
       const lista = await ctx.servizio.eventi(oggiIso(), piuGiorni(oggiIso(), 21));
       apriDettaglioEvento(lista.find(x => x.id === id));
-    });
+    }));
   },
 };

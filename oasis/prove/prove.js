@@ -21,7 +21,7 @@ import { memoria } from '../js/core/store.js';
 import profilo from '../js/screens/profilo.js';
 import { scegliModalita, modalitaAttiva } from '../js/data/servizio.js';
 import { CONFIG } from '../js/config.js';
-import { fileSquadra, stemma, titoloConStemmi, garaConStemma } from '../js/ui/stemmi.js';
+import { fileSquadra, stemma, titoloConStemmi, garaConStemma, avversaria } from '../js/ui/stemmi.js';
 import { fotoGiocatore, chiaveNome, creditFoto } from '../js/ui/foto.js';
 import { FOTO, FONTI } from '../js/ui/foto-elenco.js';
 import { ambiente, statoDiBase, daB64u as daB64uNotifiche } from '../js/core/notifiche.js';
@@ -507,6 +507,16 @@ async function esegui() {
     && trova('2026-12-05', 'CMJ', 'altezza')[0].valore === 40, JSON.stringify(tentR));
   prova('Adattatore salti: asimmetria = la più bassa del giorno, senza segno; valore mancante scartato (mai 0)',
     trova('2026-12-04', 'SLJ', 'asimmetria')[0].valore === 3.5 && !trova('2026-12-04', 'CMJ', 'rsi').length);
+  // (01/01/2027) Oggi: la pagina si disegna e mostra la prossima gara entro 7 giorni con lo stemma dell'avversaria
+  const oggiScr = (await import('../js/screens/oggi.js')).default, F = await import('../js/core/format.js');
+  const d0 = F.oggiIso(), base = creaServizioDemo();
+  const garaProva = { id: 'g-prova', data: F.piuGiorni(d0, 3), ora: '15:00', tipo: 'gara', titolo: 'Lecce - Parma', luogo: '', note: '', campo: 'casa', stato: 'confermato', fonte: 'staff' };
+  const servOggi = (ev) => ({ oggi: () => base.oggi(), avvisi: () => base.avvisi(), gps: () => base.gps(), vald: () => base.vald(), radar: () => base.radar(), eventi: async () => ev });
+  const hG = await oggiScr.disegna({ servizio: servOggi([garaProva]), profilo: { nome: 'Demo' } });
+  const hLontana = await oggiScr.disegna({ servizio: servOggi([{ ...garaProva, data: F.piuGiorni(d0, 9) }]), profilo: { nome: 'Demo' } });
+  const fascia = hG.slice(hG.indexOf('giornata-gara'), hG.indexOf('</button>', hG.indexOf('giornata-gara')));
+  prova('Oggi: fascia «Prossima gara» con lo stemma dell\'avversaria entro 7 giorni, assente oltre', fascia.includes('parma.png') && fascia.includes('<b>Parma</b>')
+    && !fascia.includes('lecce.png') && fascia.includes('15:00') && !hLontana.includes('giornata-gara'), fascia.slice(0, 300));
   // (01/01/2027) sedute INDIVIDUALI di campo: separate, mai nei totali, nelle medie o nei confronti
   const rispInd = { ...rispostaServer, gps: [...rispostaServer.gps,
     { data: '2026-12-08', sessione: 'AM', tipo: 'individuale', ufficiale: false, minuti: 38, distanza_m: 3100, d20_m: 150, d25_m: 20, d2025_m: 130, acc: 12, dec: 10, vmax_kmh: 29.5, player_load: null, md: null, gara: null }] };
@@ -589,6 +599,11 @@ async function esegui() {
   prova('Stemmi: squadra senza stemma = cerchio con iniziali', stemma('Nk Bistrica').includes('stemma-vuoto') && stemma('Nk Bistrica').includes('>NB<'));
   prova('Stemmi da FootyLogos (17/12/2026): Palermo, Altamura, Monopoli, Haladas, Istra', ['Palermo', 'Altamura', 'Monopoli', 'Haladas', 'Nk Istra'].every(n => fileSquadra(n)));
   prova('Stemmi: testo protetto', !titoloConStemmi('Lecce - <img src=x onerror=alert(1)>').includes('<img src=x') && !garaConStemma('<b>x</b> vs Inter').includes('<b>'));
+  // (01/01/2027) fascia «Prossima gara» in Oggi: l'avversaria è la squadra che non è il Lecce
+  prova('Prossima gara: avversaria dal titolo, in casa e in trasferta', avversaria('Lecce - Parma') === 'Parma' && avversaria('Parma – Lecce') === 'Parma'
+    && avversaria('Gara · U.S. Lecce - Inter') === 'Inter' && avversaria('Match · Inter - Lecce') === 'Inter', avversaria('Gara · U.S. Lecce - Inter'));
+  prova('Prossima gara: senza Lecce nel titolo decide casa o trasferta; titolo non di gara → nessuna', avversaria('Squadra A – Squadra B', 'casa') === 'Squadra B'
+    && avversaria('Squadra B – Squadra A', 'trasferta') === 'Squadra B' && avversaria('Allenamento') === null && avversaria('') === null);
   prova('Stemmi: nome di gara libero (dati GPS)', garaConStemma('Lecce vs Inter').includes('inter-milan.png') && garaConStemma('Amichevole') === 'Amichevole');
   const img = await Promise.all(['lecce', 'inter-milan', 'venezia-fc'].map(f => fetch(new URL(`../assets/stemmi/${f}.png`, import.meta.url)).then(r => r.ok && r.headers.get('content-type')?.includes('png'))));
   prova('Stemmi: le immagini si caricano', img.every(Boolean), JSON.stringify(img));

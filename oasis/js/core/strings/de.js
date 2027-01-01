@@ -63,6 +63,7 @@ export default {
   rpe_non_previsto: 'Heute keine Einheit mit RPE',
   rpe_compila: 'RPE ausfüllen',
   prossimo_impegno: 'Nächster Termin',
+  prossima_gara: 'Nächstes Spiel',
   nessun_impegno: 'Nichts geplant.',
   vedi_programma: 'Plan ansehen',
   avvisi_importanti: 'Wichtige Mitteilungen',

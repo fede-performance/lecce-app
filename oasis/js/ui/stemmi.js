@@ -39,3 +39,17 @@ export function garaConStemma(testo, px = 18) {
   const avv = parole.find(p => { const f = fileSquadra(p); return f && f !== 'lecce'; });
   return avv ? `${stemma(avv, px)}${esc(s)}` : esc(s);
 }
+
+// (01/01/2027) avversaria di una gara dal titolo del calendario («Lecce - Parma», «Gara · Parma – U.S. Lecce»): la squadra che non è il Lecce.
+// Se il Lecce non si riconosce (dati demo «Squadra A – Squadra B»), decide il campo: in casa l'ospite, in trasferta chi ospita. Altrimenti null.
+export function avversaria(titolo, campo) {
+  const m = /^(?:[^·]*·\s*)?(.+?)\s+[-–]\s+(.+?)\s*$/.exec(String(titolo ?? ''));
+  if (!m) return null;
+  const a = m[1].trim(), b = m[2].trim();
+  const lecce = (x) => fileSquadra(x) === 'lecce' || /\blecce\b/i.test(x);
+  if (lecce(a) && !lecce(b)) return b;
+  if (lecce(b) && !lecce(a)) return a;
+  if (campo === 'casa') return b;
+  if (campo === 'trasferta') return a;
+  return null;
+}

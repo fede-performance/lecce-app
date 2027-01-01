@@ -13,6 +13,16 @@
   padding: 5px 12px 5px 9px; font-size: 13px; color: var(--testo-menu); }
 .giornata-eventi b { color: #fff; font-variant-numeric: tabular-nums; }
 .giornata-eventi .tipo-allenamento { --tipo: #fff; }
+/* (01/01/2027) prossima gara con lo stemma dell'avversaria, in fondo alla scheda scura di Oggi */
+.giornata-gara { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s3); width: 100%; margin-top: var(--s2); padding: var(--s3) 0 var(--s1);
+  border: 0; border-top: 1px solid var(--navy-linea); background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.giornata-gara:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: var(--r-ctrl); }
+.gg-stemma { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.gg-stemma .stemma { margin: 0; }
+.gg-testo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gg-testo small { color: var(--cyan); font-size: 13px; font-weight: 600; }
+.gg-testo b { font-family: var(--font-titoli); font-size: 22px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.gg-testo span { color: var(--testo-menu); font-size: 14px; }
 @media (min-width: 720px) { .giornata h1 { font-size: 34px; } .giornata-md span { font-size: 56px; } .giornata { padding: var(--s5); } }
 
 .compito { display: flex; align-items: center; gap: var(--s3); }

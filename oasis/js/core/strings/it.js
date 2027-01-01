@@ -68,6 +68,7 @@ export default {
   rpe_non_previsto: 'Oggi non c\'è una seduta con RPE',
   rpe_compila: 'Compila l\'RPE',
   prossimo_impegno: 'Prossimo impegno',
+  prossima_gara: 'Prossima gara',
   nessun_impegno: 'Nessun impegno in programma.',
   vedi_programma: 'Vedi il programma',
   avvisi_importanti: 'Avvisi importanti',

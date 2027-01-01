@@ -62,6 +62,7 @@ export default {
   rpe_non_previsto: 'No session with RPE today',
   rpe_compila: 'Fill in the RPE',
   prossimo_impegno: 'Next commitment',
+  prossima_gara: 'Next match',
   nessun_impegno: 'Nothing scheduled.',
   vedi_programma: 'See the schedule',
   avvisi_importanti: 'Important notices',

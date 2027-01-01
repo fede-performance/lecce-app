@@ -63,6 +63,7 @@ export default {
   rpe_non_previsto: 'Hoy no hay sesión con RPE',
   rpe_compila: 'Rellenar el RPE',
   prossimo_impegno: 'Próxima cita',
+  prossima_gara: 'Próximo partido',
   nessun_impegno: 'No hay nada previsto.',
   vedi_programma: 'Ver la agenda',
   avvisi_importanti: 'Avisos importantes',
