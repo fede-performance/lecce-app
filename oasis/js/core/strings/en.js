@@ -8,6 +8,8 @@ export default {
   lingua: 'Language',
   lingua_it: 'Italiano',
   lingua_en: 'English',
+  lingua_es: 'Español',
+  lingua_de: 'Deutsch',
   cambia_lingua: 'Change language',
   profilo: 'My profile',
   menu_principale: 'Main menu',

@@ -7,7 +7,7 @@
 // (fase 23) PASSKEY: la prima volta il codice registra anche una passkey sul telefono; le volte dopo si entra con
 // «Entra con passkey» (impronta, volto o PIN verificati dal telefono). Se il browser non supporta le passkey, o
 // l'atleta annulla, resta il collegamento con il solo codice, salvo che l'Admin l'abbia chiuso («solo passkey»).
-import { t, lingua, impostaLingua } from '../core/i18n.js';
+import { t, lingua, impostaLingua, LINGUE_DISPONIBILI, bandiera } from '../core/i18n.js';
 import { esc } from '../core/format.js';
 import { memoria } from '../core/store.js';
 import { ICONE } from '../ui/icone.js';
@@ -15,7 +15,7 @@ import { eDemo } from '../data/servizio.js';
 import { attivaTelefono, collegaConPasskey, entraConPasskey, indirizzoApi, eProvaLocale } from '../data/real/servizio-reale.js';
 import { passkeyDisponibili } from '../core/webauthn.js';
 
-const lingue = (l) => `<div class="accesso-lingue" role="group" aria-label="${esc(t('cambia_lingua'))}">${['it', 'en'].map(x => `<button type="button" data-lingua-accesso="${x}" aria-pressed="${x === l}" lang="${x}">${x.toUpperCase()}</button>`).join('')}</div>`;
+const lingue = (l) => `<div class="accesso-lingue" role="group" aria-label="${esc(t('cambia_lingua'))}">${LINGUE_DISPONIBILI.map(x => `<button type="button" data-lingua-accesso="${x}" aria-pressed="${x === l}" lang="${x}" title="${esc(t('lingua_' + x))}" aria-label="${esc(t('lingua_' + x))}">${bandiera(x)}</button>`).join('')}</div>`;
 const marchio = `<div class="accesso-marchio"><img src="assets/oasis-marchio.png" alt="OASIS Elite Performance" class="accesso-scritta" width="568" height="120"></div>`;
 
 function schedaDemo() {

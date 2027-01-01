@@ -2,7 +2,7 @@
 // (11/12/2026, RC1) In modalità reale il riquadro della demo è sostituito da «Scollega questo telefono»: annulla il token sul server
 // (POST /v1/atleta/esci) e lo toglie dal telefono; per rientrare serve la passkey o un nuovo codice dello staff.
 // (fase 23) Riquadro «Passkey»: le SUE passkey attive (nome, data, «questo telefono»), aggiungi e rimuovi. Mai chiavi o identificativi.
-import { t, lingua, impostaLingua } from '../core/i18n.js';
+import { t, lingua, impostaLingua, LINGUE_DISPONIBILI, bandiera } from '../core/i18n.js';
 import { esc, dataCompleta } from '../core/format.js';
 import { memoria } from '../core/store.js';
 import { riquadro } from '../ui/componenti.js';
@@ -18,7 +18,7 @@ export default {
     return `<div class="testa-sezione"><h1>${esc(t('acc_titolo'))}</h1></div>
     <div class="griglia">
       ${riquadro({ titolo: t('lingua'), corpo: `<div class="scelta-lingua" role="group" aria-label="${esc(t('lingua'))}">
-        ${['it', 'en'].map(x => `<button type="button" data-lingua-profilo="${x}" aria-pressed="${x === l}" lang="${x}"><b>${x.toUpperCase()}</b>${esc(t('lingua_' + x))}</button>`).join('')}</div>
+        ${LINGUE_DISPONIBILI.map(x => `<button type="button" data-lingua-profilo="${x}" aria-pressed="${x === l}" lang="${x}">${bandiera(x, 30)}${esc(t('lingua_' + x))}</button>`).join('')}</div>
         <p class="piccolo muto">${esc(t(eDemo() ? 'acc_lingua_nota' : 'acc_lingua_nota_reale'))}</p>` })}
       ${riquadro({ titolo: t('acc_notifiche'), corpo: `<p class="riga-icona">${ICONE.campana_off}${esc(t(eDemo() ? 'acc_notifiche_nota' : 'acc_notifiche_nota_reale'))}</p>` })}
       ${riquadro({ titolo: t('acc_accesso'), corpo: `<p class="riga-icona">${ICONE.lucchetto}${esc(t(eDemo() ? 'acc_accesso_nota' : 'acc_accesso_nota_reale'))}</p>` })}

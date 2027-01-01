@@ -11,6 +11,8 @@ export default {
   lingua: 'Lingua',
   lingua_it: 'Italiano',
   lingua_en: 'English',
+  lingua_es: 'Español',
+  lingua_de: 'Deutsch',
   cambia_lingua: 'Cambia lingua',
   profilo: 'Il mio profilo',
   menu_principale: 'Menu principale',

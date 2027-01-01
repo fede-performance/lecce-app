@@ -1,6 +1,6 @@
 // Guscio dell'app: barra in alto, menu delle 5 sezioni, area del contenuto.
 // Nessun menu dello staff: l'atleta vede solo le sue 5 sezioni e il suo profilo.
-import { t, lingua, impostaLingua } from '../core/i18n.js';
+import { t, lingua, impostaLingua, LINGUE_DISPONIBILI, bandiera } from '../core/i18n.js';
 import { esc } from '../core/format.js';
 import { store } from '../core/store.js';
 import { ICONE } from './icone.js';
@@ -45,7 +45,7 @@ export function disegnaGuscio(radice, { iniziali, foto }) {
         <span class="spazio"></span>
         ${bl ? `<span class="demo-bollino" title="${esc(bl.s)}">${esc(bl.b)}</span>` : ''}
         <div class="lingue" role="group" aria-label="${esc(t('cambia_lingua'))}">
-          ${['it', 'en'].map(x => `<button type="button" data-lingua="${x}" aria-pressed="${x === l}" lang="${x}" title="${esc(t('lingua_' + x))}">${x.toUpperCase()}</button>`).join('')}
+          ${LINGUE_DISPONIBILI.map(x => `<button type="button" data-lingua="${x}" aria-pressed="${x === l}" lang="${x}" title="${esc(t('lingua_' + x))}" aria-label="${esc(t('lingua_' + x))}">${bandiera(x)}</button>`).join('')}
         </div>
         <a class="avatar" href="#/profilo" aria-label="${esc(t('profilo'))}" title="${esc(t('profilo'))}">${foto ? `<img src="${esc(foto)}" alt="">` : esc(iniziali)}</a>
       </header>

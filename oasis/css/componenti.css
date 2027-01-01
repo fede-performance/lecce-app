@@ -7,6 +7,12 @@
 .lingue, .accesso-lingue { display: inline-flex; background: var(--navy-2); border: 1px solid var(--navy-linea); border-radius: var(--r-pill); padding: 2px; }
 .lingue button, .accesso-lingue button { border: 0; background: transparent; color: var(--testo-menu-2); font-weight: 700; font-size: 12px; min-width: 36px; min-height: 32px; border-radius: var(--r-pill); }
 .lingue button[aria-pressed="true"], .accesso-lingue button[aria-pressed="true"] { background: var(--cyan); color: var(--navy); }
+/* (01/01/2027) bandiere al posto delle sigle: quattro lingue, la scelta si riconosce dal fondo turchese. Sul telefono il bollino DEMO in alto si nasconde: resta la striscia DEMO in pagina */
+.lingue button, .accesso-lingue button { display: inline-grid; place-items: center; padding: 0 6px; }
+.lingue button:not([aria-pressed="true"]) .bandiera, .accesso-lingue button:not([aria-pressed="true"]) .bandiera { opacity: .6; }
+.lingue button:hover .bandiera, .accesso-lingue button:hover .bandiera { opacity: 1; }
+.bandiera { display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+@media (max-width: 440px) { .top { gap: 8px; } .top .demo-bollino { display: none; } .lingue button { min-width: 28px; min-height: 30px; padding: 0 3px; } .lingue .bandiera { width: 18px; height: 12px; } }
 .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-2); border: 2px solid var(--cyan);
   color: #fff; font-family: var(--font-titoli); font-weight: 700; font-size: 14px; text-decoration: none; flex: none; }
 

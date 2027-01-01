@@ -15,7 +15,8 @@
 // i confini interni sono frazioni tra contorno mediale e laterale, quelli esterni vanno oltre la sagoma
 // e la figura li ritaglia. Una prova controlla che ogni punto del corpo stia in UNA sola zona.
 
-const L = (it, en) => ({ it, en });
+// (01/01/2027) nomi che vede il giocatore anche in spagnolo (es) e tedesco (de); i nomi anatomici per lo staff restano it/en.
+const L = (it, en, es, de) => (es === undefined ? { it, en } : { it, en, es, de });
 export const VERSIONE_BODYMAP = 'bodymap-2.0';
 export const VIEWBOX = [0, 0, 200, 480];
 export const SEPARATORE_STORICO = ', ';             // verificato nel foglio Wellness: «Ginocchio Sx - L Knee, Quad Dx»
@@ -23,18 +24,18 @@ export const VALORE_NESSUNA_ZONA = 'Nulla - Nothing'; // valore storico quando l
 
 // --- 12 DISTRETTI STORICI: testi identici alla vecchia pagina e al Database (copia verificata il 07/12/2026).
 export const DISTRETTI = [
-  { codice: 'TESTA', nome: L('Testa', 'Head'), laterale: false, storico: { C: 'Testa - Head' } },
-  { codice: 'COLLO', nome: L('Collo', 'Neck'), laterale: false, storico: { C: 'Collo - Neck' } },
-  { codice: 'SPALLA', nome: L('Spalla', 'Shoulder'), laterale: true, storico: { SX: 'Spalla Sx - L Shoulder', DX: 'Spalla Dx - R Shoulder' } },
-  { codice: 'SCHIENA_ALTA', nome: L('Schiena alta', 'Upper back'), laterale: false, storico: { C: 'Schiena alta -Upper Back' } },
-  { codice: 'SCHIENA_BASSA', nome: L('Schiena bassa', 'Lower back'), laterale: false, storico: { C: 'Schiena bassa - lower back' } },
-  { codice: 'ANCA', nome: L('Anca', 'Hip'), laterale: true, storico: { SX: 'Anca Sx - L Hip', DX: 'Anca Dx - R Hip' } },
-  { codice: 'QUAD', nome: L('Quadricipite', 'Quadriceps'), laterale: true, storico: { SX: 'Quad Sx', DX: 'Quad Dx' } },
-  { codice: 'HAMSTRING', nome: L('Ischiocrurali', 'Hamstrings'), laterale: true, storico: { SX: 'Hamstring Sx', DX: 'Hamstring Dx' } },
-  { codice: 'GINOCCHIO', nome: L('Ginocchio', 'Knee'), laterale: true, storico: { SX: 'Ginocchio Sx - L Knee', DX: 'Ginocchio Dx - R Knee' } },
-  { codice: 'POLPACCIO', nome: L('Polpaccio', 'Calf'), laterale: true, storico: { SX: 'Polpaccio Sx - L Calf', DX: 'Polpaccio Dx - R Calf' } },
-  { codice: 'CAVIGLIA', nome: L('Caviglia', 'Ankle'), laterale: true, storico: { SX: 'Caviglia Sx - L Ankle', DX: 'Caviglia Dx - R Ankle' } },
-  { codice: 'PIEDE', nome: L('Piede', 'Foot'), laterale: true, storico: { SX: 'Piede Sx - L Foot', DX: 'Piede Dx - R Foot' } },
+  { codice: 'TESTA', nome: L('Testa', 'Head', 'Cabeza', 'Kopf'), laterale: false, storico: { C: 'Testa - Head' } },
+  { codice: 'COLLO', nome: L('Collo', 'Neck', 'Cuello', 'Hals'), laterale: false, storico: { C: 'Collo - Neck' } },
+  { codice: 'SPALLA', nome: L('Spalla', 'Shoulder', 'Hombro', 'Schulter'), laterale: true, storico: { SX: 'Spalla Sx - L Shoulder', DX: 'Spalla Dx - R Shoulder' } },
+  { codice: 'SCHIENA_ALTA', nome: L('Schiena alta', 'Upper back', 'Espalda alta', 'Oberer Rücken'), laterale: false, storico: { C: 'Schiena alta -Upper Back' } },
+  { codice: 'SCHIENA_BASSA', nome: L('Schiena bassa', 'Lower back', 'Espalda baja', 'Unterer Rücken'), laterale: false, storico: { C: 'Schiena bassa - lower back' } },
+  { codice: 'ANCA', nome: L('Anca', 'Hip', 'Cadera', 'Hüfte'), laterale: true, storico: { SX: 'Anca Sx - L Hip', DX: 'Anca Dx - R Hip' } },
+  { codice: 'QUAD', nome: L('Quadricipite', 'Quadriceps', 'Cuádriceps', 'Quadrizeps'), laterale: true, storico: { SX: 'Quad Sx', DX: 'Quad Dx' } },
+  { codice: 'HAMSTRING', nome: L('Ischiocrurali', 'Hamstrings', 'Isquiotibiales', 'Oberschenkelrückseite'), laterale: true, storico: { SX: 'Hamstring Sx', DX: 'Hamstring Dx' } },
+  { codice: 'GINOCCHIO', nome: L('Ginocchio', 'Knee', 'Rodilla', 'Knie'), laterale: true, storico: { SX: 'Ginocchio Sx - L Knee', DX: 'Ginocchio Dx - R Knee' } },
+  { codice: 'POLPACCIO', nome: L('Polpaccio', 'Calf', 'Gemelo', 'Wade'), laterale: true, storico: { SX: 'Polpaccio Sx - L Calf', DX: 'Polpaccio Dx - R Calf' } },
+  { codice: 'CAVIGLIA', nome: L('Caviglia', 'Ankle', 'Tobillo', 'Sprunggelenk'), laterale: true, storico: { SX: 'Caviglia Sx - L Ankle', DX: 'Caviglia Dx - R Ankle' } },
+  { codice: 'PIEDE', nome: L('Piede', 'Foot', 'Pie', 'Fuß'), laterale: true, storico: { SX: 'Piede Sx - L Foot', DX: 'Piede Dx - R Foot' } },
 ];
 // Varianti di scrittura già presenti nello storico (stesso significato): servono solo per leggere i dati vecchi.
 export const ALIAS_STORICI = { 'Piede  Dx - R Foot': 'Piede Dx - R Foot' };
@@ -43,50 +44,50 @@ export const valoreStorico = (codice, lato) => { const d = distretto(codice); re
 
 // --- REGIONI anatomiche (struttura del brief) e CATEGORIE dell'elenco alternativo (9, linguaggio semplice).
 export const REGIONI = {
-  TC: L('Testa e collo', 'Head and neck'),
-  SP: L('Spalla e cingolo scapolare', 'Shoulder and shoulder girdle'),
-  BR: L('Braccio', 'Upper arm'),
-  GA: L('Gomito e avambraccio', 'Elbow and forearm'),
-  PM: L('Polso e mano', 'Wrist and hand'),
-  TA: L('Torace e tronco anteriore', 'Chest and front of trunk'),
-  TP: L('Schiena e tronco posteriore', 'Back and rear of trunk'),
-  BA: L('Bacino e anca', 'Pelvis and hip'),
-  CA: L('Coscia anteriore', 'Front of thigh'),
-  CP: L('Coscia posteriore', 'Back of thigh'),
-  CM: L('Coscia mediale', 'Inner thigh'),
-  GI: L('Ginocchio', 'Knee'),
-  GN: L('Gamba anteriore e laterale', 'Front and outer lower leg'),
-  GP: L('Gamba posteriore', 'Back of lower leg'),
-  CV: L('Caviglia', 'Ankle'),
-  PD: L('Piede', 'Foot'),
+  TC: L('Testa e collo', 'Head and neck', 'Cabeza y cuello', 'Kopf und Hals'),
+  SP: L('Spalla e cingolo scapolare', 'Shoulder and shoulder girdle', 'Hombro y cintura escapular', 'Schulter und Schultergürtel'),
+  BR: L('Braccio', 'Upper arm', 'Brazo', 'Oberarm'),
+  GA: L('Gomito e avambraccio', 'Elbow and forearm', 'Codo y antebrazo', 'Ellbogen und Unterarm'),
+  PM: L('Polso e mano', 'Wrist and hand', 'Muñeca y mano', 'Handgelenk und Hand'),
+  TA: L('Torace e tronco anteriore', 'Chest and front of trunk', 'Pecho y parte delantera del tronco', 'Brust und vorderer Rumpf'),
+  TP: L('Schiena e tronco posteriore', 'Back and rear of trunk', 'Espalda y parte trasera del tronco', 'Rücken und hinterer Rumpf'),
+  BA: L('Bacino e anca', 'Pelvis and hip', 'Pelvis y cadera', 'Becken und Hüfte'),
+  CA: L('Coscia anteriore', 'Front of thigh', 'Muslo, parte delantera', 'Oberschenkel vorne'),
+  CP: L('Coscia posteriore', 'Back of thigh', 'Muslo, parte trasera', 'Oberschenkel hinten'),
+  CM: L('Coscia mediale', 'Inner thigh', 'Muslo, parte interna', 'Oberschenkel innen'),
+  GI: L('Ginocchio', 'Knee', 'Rodilla', 'Knie'),
+  GN: L('Gamba anteriore e laterale', 'Front and outer lower leg', 'Pierna, parte delantera y externa', 'Unterschenkel vorne und außen'),
+  GP: L('Gamba posteriore', 'Back of lower leg', 'Pierna, parte trasera', 'Unterschenkel hinten'),
+  CV: L('Caviglia', 'Ankle', 'Tobillo', 'Sprunggelenk'),
+  PD: L('Piede', 'Foot', 'Pie', 'Fuß'),
 };
 export const CATEGORIE = [
-  { id: 'testa_collo', nome: L('Testa e collo', 'Head and neck') },
-  { id: 'tronco', nome: L('Tronco', 'Trunk') },
-  { id: 'spalla_braccio', nome: L('Spalla e braccio', 'Shoulder and arm') },
-  { id: 'avambraccio_mano', nome: L('Avambraccio e mano', 'Forearm and hand') },
-  { id: 'anca_bacino', nome: L('Anca e bacino', 'Hip and pelvis') },
-  { id: 'coscia', nome: L('Coscia', 'Thigh') },
-  { id: 'ginocchio', nome: L('Ginocchio', 'Knee') },
-  { id: 'gamba', nome: L('Gamba', 'Lower leg') },
-  { id: 'caviglia_piede', nome: L('Caviglia e piede', 'Ankle and foot') },
+  { id: 'testa_collo', nome: L('Testa e collo', 'Head and neck', 'Cabeza y cuello', 'Kopf und Hals') },
+  { id: 'tronco', nome: L('Tronco', 'Trunk', 'Tronco', 'Rumpf') },
+  { id: 'spalla_braccio', nome: L('Spalla e braccio', 'Shoulder and arm', 'Hombro y brazo', 'Schulter und Arm') },
+  { id: 'avambraccio_mano', nome: L('Avambraccio e mano', 'Forearm and hand', 'Antebrazo y mano', 'Unterarm und Hand') },
+  { id: 'anca_bacino', nome: L('Anca e bacino', 'Hip and pelvis', 'Cadera y pelvis', 'Hüfte und Becken') },
+  { id: 'coscia', nome: L('Coscia', 'Thigh', 'Muslo', 'Oberschenkel') },
+  { id: 'ginocchio', nome: L('Ginocchio', 'Knee', 'Rodilla', 'Knie') },
+  { id: 'gamba', nome: L('Gamba', 'Lower leg', 'Pierna', 'Unterschenkel') },
+  { id: 'caviglia_piede', nome: L('Caviglia e piede', 'Ankle and foot', 'Tobillo y pie', 'Sprunggelenk und Fuß') },
 ];
 export const LIVELLI = { P: L('terzo prossimale', 'proximal third'), M: L('terzo medio', 'middle third'), D: L('terzo distale', 'distal third') };
 
 // --- SEGMENTI: la parte del corpo che si ingrandisce al primo tocco. box = [x, y, larghezza, altezza]
 // per la metà destra dell'immagine (proporzione 2:3 come il riquadro); 'centrale' = stesso box per i due lati.
 export const SEGMENTI = {
-  testa: { nome: L('Testa', 'Head'), centrale: true, box: [70, -2, 60, 90] },
-  collo: { nome: L('Collo', 'Neck'), centrale: true, box: [78, 46, 44, 66] },
-  spalla: { nome: L('Spalla', 'Shoulder'), box: [108, 58, 60, 90] },
-  braccio: { nome: L('Braccio e gomito', 'Upper arm and elbow'), box: [118, 116, 60, 90] },
-  mano: { nome: L('Avambraccio e mano', 'Forearm and hand'), box: [124, 198, 64, 96] },
-  tronco: { nome: L('Tronco', 'Trunk'), centrale: true, box: [50, 88, 100, 150] },
-  bacino: { nome: L('Anca e bacino', 'Hip and pelvis'), box: [90, 196, 60, 90] },
-  coscia: { nome: L('Coscia', 'Thigh'), box: [90, 246, 60, 90] },
-  ginocchio: { nome: L('Ginocchio', 'Knee'), box: [98, 330, 44, 66] },
-  gamba: { nome: L('Gamba', 'Lower leg'), box: [98, 372, 44, 66] },
-  piede: { nome: L('Caviglia e piede', 'Ankle and foot'), box: [104, 436, 30, 45] },
+  testa: { nome: L('Testa', 'Head', 'Cabeza', 'Kopf'), centrale: true, box: [70, -2, 60, 90] },
+  collo: { nome: L('Collo', 'Neck', 'Cuello', 'Hals'), centrale: true, box: [78, 46, 44, 66] },
+  spalla: { nome: L('Spalla', 'Shoulder', 'Hombro', 'Schulter'), box: [108, 58, 60, 90] },
+  braccio: { nome: L('Braccio e gomito', 'Upper arm and elbow', 'Brazo y codo', 'Oberarm und Ellbogen'), box: [118, 116, 60, 90] },
+  mano: { nome: L('Avambraccio e mano', 'Forearm and hand', 'Antebrazo y mano', 'Unterarm und Hand'), box: [124, 198, 64, 96] },
+  tronco: { nome: L('Tronco', 'Trunk', 'Tronco', 'Rumpf'), centrale: true, box: [50, 88, 100, 150] },
+  bacino: { nome: L('Anca e bacino', 'Hip and pelvis', 'Cadera y pelvis', 'Hüfte und Becken'), box: [90, 196, 60, 90] },
+  coscia: { nome: L('Coscia', 'Thigh', 'Muslo', 'Oberschenkel'), box: [90, 246, 60, 90] },
+  ginocchio: { nome: L('Ginocchio', 'Knee', 'Rodilla', 'Knie'), box: [98, 330, 44, 66] },
+  gamba: { nome: L('Gamba', 'Lower leg', 'Pierna', 'Unterschenkel'), box: [98, 372, 44, 66] },
+  piede: { nome: L('Caviglia e piede', 'Ankle and foot', 'Tobillo y pie', 'Sprunggelenk und Fuß'), box: [104, 436, 30, 45] },
 };
 export const ZOOM_INTERO = [-62, -2, 324, 486];
 
@@ -105,113 +106,113 @@ const certa = (d) => ['certa', d], operativa = (d) => ['operativa', d], nessuna 
 const conferma = (d) => ['da_confermare', d], decidere = (...d) => ['da_decidere', d]; void conferma; void decidere;
 
 // TESTA E COLLO
-z('TC.FRONTALE', 'TC', 'testa', 'testa_collo', ['Regione frontale', 'Frontal region'], null, ['Fronte', 'Forehead'], certa('TESTA'), C);
-z('TC.TEMPORALE', 'TC', 'testa', 'testa_collo', ['Regione temporale', 'Temporal region'], null, ['Tempia', 'Temple'], certa('TESTA'));
-z('TC.VOLTO', 'TC', 'testa', 'testa_collo', ['Volto', 'Face'], null, ['Viso', 'Face'], certa('TESTA'), C);
-z('TC.MANDIBOLA', 'TC', 'testa', 'testa_collo', ['Mandibola', 'Mandible'], null, ['Mascella e mento', 'Jaw and chin'], certa('TESTA'), C);
-z('TC.VERTICE', 'TC', 'testa', 'testa_collo', ['Testa (vertice e regione parietale)', 'Head (vertex and parietal region)'], null, ['Testa, parte alta', 'Top of the head'], certa('TESTA'), C);
-z('TC.OCCIPITALE', 'TC', 'testa', 'testa_collo', ['Regione occipitale', 'Occipital region'], null, ['Dietro la testa', 'Back of the head'], certa('TESTA'), C);
-z('TC.COLLO_ANT', 'TC', 'collo', 'testa_collo', ['Collo anteriore', 'Anterior neck'], null, ['Collo, davanti', 'Front of the neck'], certa('COLLO'), C);
-z('TC.CERV_LAT', 'TC', 'collo', 'testa_collo', ['Regione cervicale laterale', 'Lateral cervical region'], null, ['Collo, di lato', 'Side of the neck'], certa('COLLO'));
-z('TC.COLLO_POST', 'TC', 'collo', 'testa_collo', ['Collo posteriore (regione cervicale posteriore)', 'Posterior neck (posterior cervical region)'], null, ['Collo, dietro', 'Back of the neck'], certa('COLLO'), C);
+z('TC.FRONTALE', 'TC', 'testa', 'testa_collo', ['Regione frontale', 'Frontal region'], null, ['Fronte', 'Forehead', 'Frente', 'Stirn'], certa('TESTA'), C);
+z('TC.TEMPORALE', 'TC', 'testa', 'testa_collo', ['Regione temporale', 'Temporal region'], null, ['Tempia', 'Temple', 'Sien', 'Schläfe'], certa('TESTA'));
+z('TC.VOLTO', 'TC', 'testa', 'testa_collo', ['Volto', 'Face'], null, ['Viso', 'Face', 'Cara', 'Gesicht'], certa('TESTA'), C);
+z('TC.MANDIBOLA', 'TC', 'testa', 'testa_collo', ['Mandibola', 'Mandible'], null, ['Mascella e mento', 'Jaw and chin', 'Mandíbula y barbilla', 'Kiefer und Kinn'], certa('TESTA'), C);
+z('TC.VERTICE', 'TC', 'testa', 'testa_collo', ['Testa (vertice e regione parietale)', 'Head (vertex and parietal region)'], null, ['Testa, parte alta', 'Top of the head', 'Parte alta de la cabeza', 'Oberer Kopf'], certa('TESTA'), C);
+z('TC.OCCIPITALE', 'TC', 'testa', 'testa_collo', ['Regione occipitale', 'Occipital region'], null, ['Dietro la testa', 'Back of the head', 'Parte trasera de la cabeza', 'Hinterkopf'], certa('TESTA'), C);
+z('TC.COLLO_ANT', 'TC', 'collo', 'testa_collo', ['Collo anteriore', 'Anterior neck'], null, ['Collo, davanti', 'Front of the neck', 'Cuello, delante', 'Hals vorne'], certa('COLLO'), C);
+z('TC.CERV_LAT', 'TC', 'collo', 'testa_collo', ['Regione cervicale laterale', 'Lateral cervical region'], null, ['Collo, di lato', 'Side of the neck', 'Cuello, lateral', 'Hals seitlich'], certa('COLLO'));
+z('TC.COLLO_POST', 'TC', 'collo', 'testa_collo', ['Collo posteriore (regione cervicale posteriore)', 'Posterior neck (posterior cervical region)'], null, ['Collo, dietro', 'Back of the neck', 'Cuello, detrás', 'Nacken'], certa('COLLO'), C);
 // SPALLA E CINGOLO SCAPOLARE
-z('SP.CLAVICOLARE', 'SP', 'spalla', 'spalla_braccio', ['Regione clavicolare', 'Clavicular region'], null, ['Clavicola', 'Collarbone'], operativa('SPALLA'));
-z('SP.ACROMIALE', 'SP', 'spalla', 'spalla_braccio', ['Regione acromiale', 'Acromial region'], null, ['Punta della spalla', 'Top of the shoulder'], certa('SPALLA'));
-z('SP.ANTERIORE', 'SP', 'spalla', 'spalla_braccio', ['Spalla anteriore', 'Anterior shoulder'], null, ['Spalla, davanti', 'Front of the shoulder'], certa('SPALLA'));
-z('SP.LATERALE', 'SP', 'spalla', 'spalla_braccio', ['Spalla laterale (regione deltoidea)', 'Lateral shoulder (deltoid region)'], null, ['Spalla, di lato', 'Side of the shoulder'], certa('SPALLA'));
-z('SP.POSTERIORE', 'SP', 'spalla', 'spalla_braccio', ['Spalla posteriore', 'Posterior shoulder'], null, ['Spalla, dietro', 'Back of the shoulder'], certa('SPALLA'));
-z('SP.SCAPOLARE', 'SP', 'tronco', 'tronco', ['Regione scapolare', 'Scapular region'], null, ['Scapola', 'Shoulder blade'], operativa('SCHIENA_ALTA'));
+z('SP.CLAVICOLARE', 'SP', 'spalla', 'spalla_braccio', ['Regione clavicolare', 'Clavicular region'], null, ['Clavicola', 'Collarbone', 'Clavícula', 'Schlüsselbein'], operativa('SPALLA'));
+z('SP.ACROMIALE', 'SP', 'spalla', 'spalla_braccio', ['Regione acromiale', 'Acromial region'], null, ['Punta della spalla', 'Top of the shoulder', 'Punta del hombro', 'Schulterspitze'], certa('SPALLA'));
+z('SP.ANTERIORE', 'SP', 'spalla', 'spalla_braccio', ['Spalla anteriore', 'Anterior shoulder'], null, ['Spalla, davanti', 'Front of the shoulder', 'Hombro, delante', 'Schulter vorne'], certa('SPALLA'));
+z('SP.LATERALE', 'SP', 'spalla', 'spalla_braccio', ['Spalla laterale (regione deltoidea)', 'Lateral shoulder (deltoid region)'], null, ['Spalla, di lato', 'Side of the shoulder', 'Hombro, lateral', 'Schulter seitlich'], certa('SPALLA'));
+z('SP.POSTERIORE', 'SP', 'spalla', 'spalla_braccio', ['Spalla posteriore', 'Posterior shoulder'], null, ['Spalla, dietro', 'Back of the shoulder', 'Hombro, detrás', 'Schulter hinten'], certa('SPALLA'));
+z('SP.SCAPOLARE', 'SP', 'tronco', 'tronco', ['Regione scapolare', 'Scapular region'], null, ['Scapola', 'Shoulder blade', 'Omóplato', 'Schulterblatt'], operativa('SCHIENA_ALTA'));
 // BRACCIO
-z('BR.ANTERIORE', 'BR', 'braccio', 'spalla_braccio', ['Braccio anteriore (bicipite brachiale)', 'Anterior upper arm (biceps brachii)'], null, ['Braccio, davanti', 'Front of the upper arm'], nessuna);
-z('BR.POSTERIORE', 'BR', 'braccio', 'spalla_braccio', ['Braccio posteriore (tricipite brachiale)', 'Posterior upper arm (triceps brachii)'], null, ['Braccio, dietro', 'Back of the upper arm'], nessuna);
+z('BR.ANTERIORE', 'BR', 'braccio', 'spalla_braccio', ['Braccio anteriore (bicipite brachiale)', 'Anterior upper arm (biceps brachii)'], null, ['Braccio, davanti', 'Front of the upper arm', 'Brazo, delante', 'Oberarm vorne'], nessuna);
+z('BR.POSTERIORE', 'BR', 'braccio', 'spalla_braccio', ['Braccio posteriore (tricipite brachiale)', 'Posterior upper arm (triceps brachii)'], null, ['Braccio, dietro', 'Back of the upper arm', 'Brazo, detrás', 'Oberarm hinten'], nessuna);
 // GOMITO E AVAMBRACCIO
-z('GA.GOMITO_ANT', 'GA', 'braccio', 'avambraccio_mano', ['Gomito anteriore', 'Anterior elbow'], null, ['Piega del gomito', 'Inside of the elbow'], nessuna);
-z('GA.GOMITO_POST', 'GA', 'braccio', 'avambraccio_mano', ['Gomito posteriore', 'Posterior elbow'], null, ['Punta del gomito', 'Point of the elbow'], nessuna);
-z('GA.AVAMBR_ANT', 'GA', 'mano', 'avambraccio_mano', ['Avambraccio anteriore (regione flessoria)', 'Anterior forearm (flexor region)'], null, ['Avambraccio, lato del palmo', 'Forearm, palm side'], nessuna);
-z('GA.AVAMBR_POST', 'GA', 'mano', 'avambraccio_mano', ['Avambraccio posteriore (regione estensoria)', 'Posterior forearm (extensor region)'], null, ['Avambraccio, lato del dorso', 'Forearm, back side'], nessuna);
+z('GA.GOMITO_ANT', 'GA', 'braccio', 'avambraccio_mano', ['Gomito anteriore', 'Anterior elbow'], null, ['Piega del gomito', 'Inside of the elbow', 'Pliegue del codo', 'Ellenbeuge'], nessuna);
+z('GA.GOMITO_POST', 'GA', 'braccio', 'avambraccio_mano', ['Gomito posteriore', 'Posterior elbow'], null, ['Punta del gomito', 'Point of the elbow', 'Punta del codo', 'Ellbogenspitze'], nessuna);
+z('GA.AVAMBR_ANT', 'GA', 'mano', 'avambraccio_mano', ['Avambraccio anteriore (regione flessoria)', 'Anterior forearm (flexor region)'], null, ['Avambraccio, lato del palmo', 'Forearm, palm side', 'Antebrazo, lado de la palma', 'Unterarm, Handflächenseite'], nessuna);
+z('GA.AVAMBR_POST', 'GA', 'mano', 'avambraccio_mano', ['Avambraccio posteriore (regione estensoria)', 'Posterior forearm (extensor region)'], null, ['Avambraccio, lato del dorso', 'Forearm, back side', 'Antebrazo, lado del dorso', 'Unterarm, Handrückenseite'], nessuna);
 // POLSO E MANO
-z('PM.POLSO', 'PM', 'mano', 'avambraccio_mano', ['Polso', 'Wrist'], null, ['Polso', 'Wrist'], nessuna);
-z('PM.PALMO', 'PM', 'mano', 'avambraccio_mano', ['Palmo della mano (regione metacarpale palmare)', 'Palm (palmar metacarpal region)'], null, ['Palmo della mano', 'Palm of the hand'], nessuna);
-z('PM.POLLICE', 'PM', 'mano', 'avambraccio_mano', ['Pollice', 'Thumb'], null, ['Pollice', 'Thumb'], nessuna);
-z('PM.DORSO', 'PM', 'mano', 'avambraccio_mano', ['Dorso della mano (regione metacarpale dorsale)', 'Back of the hand (dorsal metacarpal region)'], null, ['Dorso della mano', 'Back of the hand'], nessuna);
-z('PM.DITA', 'PM', 'mano', 'avambraccio_mano', ['Dita della mano', 'Fingers'], null, ['Dita della mano', 'Fingers'], nessuna);
+z('PM.POLSO', 'PM', 'mano', 'avambraccio_mano', ['Polso', 'Wrist'], null, ['Polso', 'Wrist', 'Muñeca', 'Handgelenk'], nessuna);
+z('PM.PALMO', 'PM', 'mano', 'avambraccio_mano', ['Palmo della mano (regione metacarpale palmare)', 'Palm (palmar metacarpal region)'], null, ['Palmo della mano', 'Palm of the hand', 'Palma de la mano', 'Handfläche'], nessuna);
+z('PM.POLLICE', 'PM', 'mano', 'avambraccio_mano', ['Pollice', 'Thumb'], null, ['Pollice', 'Thumb', 'Pulgar', 'Daumen'], nessuna);
+z('PM.DORSO', 'PM', 'mano', 'avambraccio_mano', ['Dorso della mano (regione metacarpale dorsale)', 'Back of the hand (dorsal metacarpal region)'], null, ['Dorso della mano', 'Back of the hand', 'Dorso de la mano', 'Handrücken'], nessuna);
+z('PM.DITA', 'PM', 'mano', 'avambraccio_mano', ['Dita della mano', 'Fingers'], null, ['Dita della mano', 'Fingers', 'Dedos de la mano', 'Finger'], nessuna);
 // TORACE E TRONCO ANTERIORE
-z('TA.STERNALE', 'TA', 'tronco', 'tronco', ['Regione sternale', 'Sternal region'], null, ['Centro del petto (sterno)', 'Middle of the chest (breastbone)'], nessuna, C);
-z('TA.PETTORALE', 'TA', 'tronco', 'tronco', ['Regione pettorale (grande pettorale)', 'Pectoral region (pectoralis major)'], null, ['Petto', 'Chest'], nessuna);
-z('TA.COSTALE', 'TA', 'tronco', 'tronco', ['Regione costale', 'Costal region'], null, ['Costole', 'Ribs'], nessuna);
-z('TA.ADD_SUP', 'TA', 'tronco', 'tronco', ['Regione addominale superiore', 'Upper abdominal region'], null, ['Pancia, in alto', 'Upper belly'], nessuna);
-z('TA.ADD_INF', 'TA', 'tronco', 'tronco', ['Regione addominale inferiore', 'Lower abdominal region'], null, ['Pancia, in basso', 'Lower belly'], nessuna);
-z('TA.ADD_LAT', 'TA', 'tronco', 'tronco', ['Regione laterale addominale (obliqui)', 'Lateral abdominal region (obliques)'], null, ['Fianco', 'Side of the belly'], nessuna);
-z('TA.INGUINALE', 'TA', 'bacino', 'anca_bacino', ['Regione inguinale', 'Inguinal region'], null, ['Inguine', 'Groin'], operativa('ANCA'));
+z('TA.STERNALE', 'TA', 'tronco', 'tronco', ['Regione sternale', 'Sternal region'], null, ['Centro del petto (sterno)', 'Middle of the chest (breastbone)', 'Centro del pecho (esternón)', 'Brustmitte (Brustbein)'], nessuna, C);
+z('TA.PETTORALE', 'TA', 'tronco', 'tronco', ['Regione pettorale (grande pettorale)', 'Pectoral region (pectoralis major)'], null, ['Petto', 'Chest', 'Pecho', 'Brust'], nessuna);
+z('TA.COSTALE', 'TA', 'tronco', 'tronco', ['Regione costale', 'Costal region'], null, ['Costole', 'Ribs', 'Costillas', 'Rippen'], nessuna);
+z('TA.ADD_SUP', 'TA', 'tronco', 'tronco', ['Regione addominale superiore', 'Upper abdominal region'], null, ['Pancia, in alto', 'Upper belly', 'Abdomen, parte alta', 'Oberbauch'], nessuna);
+z('TA.ADD_INF', 'TA', 'tronco', 'tronco', ['Regione addominale inferiore', 'Lower abdominal region'], null, ['Pancia, in basso', 'Lower belly', 'Abdomen, parte baja', 'Unterbauch'], nessuna);
+z('TA.ADD_LAT', 'TA', 'tronco', 'tronco', ['Regione laterale addominale (obliqui)', 'Lateral abdominal region (obliques)'], null, ['Fianco', 'Side of the belly', 'Costado', 'Flanke'], nessuna);
+z('TA.INGUINALE', 'TA', 'bacino', 'anca_bacino', ['Regione inguinale', 'Inguinal region'], null, ['Inguine', 'Groin', 'Ingle', 'Leiste'], operativa('ANCA'));
 // SCHIENA E TRONCO POSTERIORE
-z('TP.TRAPEZIO_SUP', 'TP', 'spalla', 'spalla_braccio', ['Trapezio superiore', 'Upper trapezius'], null, ['Tra collo e spalla, dietro', 'Between neck and shoulder, back'], operativa('SPALLA'));
-z('TP.INTERSCAPOLARE', 'TP', 'tronco', 'tronco', ['Regione interscapolare (dorsale superiore, paravertebrale)', 'Interscapular region (upper thoracic, paraspinal)'], null, ['Tra le scapole', 'Between the shoulder blades'], certa('SCHIENA_ALTA'));
-z('TP.PARAV_DORSALE', 'TP', 'tronco', 'tronco', ['Regione paravertebrale dorsale media', 'Mid-thoracic paraspinal region'], null, ['Schiena a metà, vicino alla colonna', 'Mid-back, next to the spine'], operativa('SCHIENA_ALTA'));
-z('TP.DORSALE_MEDIA', 'TP', 'tronco', 'tronco', ['Regione dorsale media (laterale)', 'Mid-thoracic region (lateral)'], null, ['Schiena a metà, di lato', 'Mid-back, to the side'], operativa('SCHIENA_ALTA'));
-z('TP.LOMBARE', 'TP', 'tronco', 'tronco', ['Regione lombare (paravertebrale)', 'Lumbar region (paraspinal)'], null, ['Schiena bassa, vicino alla colonna', 'Lower back, next to the spine'], certa('SCHIENA_BASSA'));
-z('TP.LOMBARE_LAT', 'TP', 'tronco', 'tronco', ['Regione lombare laterale', 'Lateral lumbar region'], null, ['Schiena bassa, di lato', 'Lower back, to the side'], certa('SCHIENA_BASSA'));
-z('TP.LOMBOSACRALE', 'TP', 'tronco', 'tronco', ['Regione lombosacrale', 'Lumbosacral region'], null, ['Fondo schiena, al centro', 'Base of the spine'], certa('SCHIENA_BASSA'), C);
-z('TP.SACROILIACA', 'TP', 'tronco', 'tronco', ['Regione sacroiliaca', 'Sacroiliac region'], null, ['Fondo schiena, di lato', 'Low back, to the side'], operativa('SCHIENA_BASSA'));
+z('TP.TRAPEZIO_SUP', 'TP', 'spalla', 'spalla_braccio', ['Trapezio superiore', 'Upper trapezius'], null, ['Tra collo e spalla, dietro', 'Between neck and shoulder, back', 'Entre cuello y hombro, detrás', 'Zwischen Hals und Schulter, hinten'], operativa('SPALLA'));
+z('TP.INTERSCAPOLARE', 'TP', 'tronco', 'tronco', ['Regione interscapolare (dorsale superiore, paravertebrale)', 'Interscapular region (upper thoracic, paraspinal)'], null, ['Tra le scapole', 'Between the shoulder blades', 'Entre los omóplatos', 'Zwischen den Schulterblättern'], certa('SCHIENA_ALTA'));
+z('TP.PARAV_DORSALE', 'TP', 'tronco', 'tronco', ['Regione paravertebrale dorsale media', 'Mid-thoracic paraspinal region'], null, ['Schiena a metà, vicino alla colonna', 'Mid-back, next to the spine', 'Mitad de la espalda, junto a la columna', 'Mittlerer Rücken, neben der Wirbelsäule'], operativa('SCHIENA_ALTA'));
+z('TP.DORSALE_MEDIA', 'TP', 'tronco', 'tronco', ['Regione dorsale media (laterale)', 'Mid-thoracic region (lateral)'], null, ['Schiena a metà, di lato', 'Mid-back, to the side', 'Mitad de la espalda, lateral', 'Mittlerer Rücken, seitlich'], operativa('SCHIENA_ALTA'));
+z('TP.LOMBARE', 'TP', 'tronco', 'tronco', ['Regione lombare (paravertebrale)', 'Lumbar region (paraspinal)'], null, ['Schiena bassa, vicino alla colonna', 'Lower back, next to the spine', 'Espalda baja, junto a la columna', 'Unterer Rücken, neben der Wirbelsäule'], certa('SCHIENA_BASSA'));
+z('TP.LOMBARE_LAT', 'TP', 'tronco', 'tronco', ['Regione lombare laterale', 'Lateral lumbar region'], null, ['Schiena bassa, di lato', 'Lower back, to the side', 'Espalda baja, lateral', 'Unterer Rücken, seitlich'], certa('SCHIENA_BASSA'));
+z('TP.LOMBOSACRALE', 'TP', 'tronco', 'tronco', ['Regione lombosacrale', 'Lumbosacral region'], null, ['Fondo schiena, al centro', 'Base of the spine', 'Final de la espalda, en el centro', 'Unteres Ende der Wirbelsäule, Mitte'], certa('SCHIENA_BASSA'), C);
+z('TP.SACROILIACA', 'TP', 'tronco', 'tronco', ['Regione sacroiliaca', 'Sacroiliac region'], null, ['Fondo schiena, di lato', 'Low back, to the side', 'Final de la espalda, lateral', 'Unteres Ende des Rückens, seitlich'], operativa('SCHIENA_BASSA'));
 // BACINO E ANCA
-z('BA.ANCA_ANT', 'BA', 'bacino', 'anca_bacino', ['Anca anteriore', 'Anterior hip'], null, ['Anca, davanti', 'Front of the hip'], certa('ANCA'));
-z('BA.ANCA_LAT', 'BA', 'bacino', 'anca_bacino', ['Anca laterale', 'Lateral hip'], null, ['Anca, di lato', 'Side of the hip'], certa('ANCA'));
-z('BA.ANCA_POST', 'BA', 'bacino', 'anca_bacino', ['Anca posteriore (regione trocanterica posteriore)', 'Posterior hip (posterior trochanteric region)'], null, ['Anca, dietro di lato', 'Back of the hip, to the side'], certa('ANCA'));
-z('BA.GLUTEO_MEDIO', 'BA', 'bacino', 'anca_bacino', ['Gluteo medio', 'Gluteus medius'], null, ['Gluteo, in alto', 'Upper buttock'], operativa('ANCA'));
-z('BA.GLUTEO_MASSIMO', 'BA', 'bacino', 'anca_bacino', ['Gluteo massimo', 'Gluteus maximus'], null, ['Gluteo', 'Buttock'], operativa('ANCA'));
+z('BA.ANCA_ANT', 'BA', 'bacino', 'anca_bacino', ['Anca anteriore', 'Anterior hip'], null, ['Anca, davanti', 'Front of the hip', 'Cadera, delante', 'Hüfte vorne'], certa('ANCA'));
+z('BA.ANCA_LAT', 'BA', 'bacino', 'anca_bacino', ['Anca laterale', 'Lateral hip'], null, ['Anca, di lato', 'Side of the hip', 'Cadera, lateral', 'Hüfte seitlich'], certa('ANCA'));
+z('BA.ANCA_POST', 'BA', 'bacino', 'anca_bacino', ['Anca posteriore (regione trocanterica posteriore)', 'Posterior hip (posterior trochanteric region)'], null, ['Anca, dietro di lato', 'Back of the hip, to the side', 'Cadera, detrás y lateral', 'Hüfte hinten, seitlich'], certa('ANCA'));
+z('BA.GLUTEO_MEDIO', 'BA', 'bacino', 'anca_bacino', ['Gluteo medio', 'Gluteus medius'], null, ['Gluteo, in alto', 'Upper buttock', 'Glúteo, parte alta', 'Gesäß oben'], operativa('ANCA'));
+z('BA.GLUTEO_MASSIMO', 'BA', 'bacino', 'anca_bacino', ['Gluteo massimo', 'Gluteus maximus'], null, ['Gluteo', 'Buttock', 'Glúteo', 'Gesäß'], operativa('ANCA'));
 // COSCIA ANTERIORE
-z('CA.RF.P', 'CA', 'coscia', 'coscia', ['Retto femorale', 'Rectus femoris'], 'P', ['Coscia davanti, in alto', 'Front of thigh, upper'], certa('QUAD'));
-z('CA.RF.M', 'CA', 'coscia', 'coscia', ['Retto femorale', 'Rectus femoris'], 'M', ['Coscia davanti, al centro', 'Front of thigh, middle'], certa('QUAD'));
-z('CA.DISTALE', 'CA', 'coscia', 'coscia', ['Regione distale del quadricipite (tendine quadricipitale)', 'Distal quadriceps (quadriceps tendon)'], 'D', ['Coscia davanti, sopra il ginocchio', 'Front of thigh, above the knee'], certa('QUAD'));
-z('CA.VL.P', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'P', ['Coscia, lato esterno, in alto', 'Outer thigh, upper'], certa('QUAD'));
-z('CA.VL.M', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'M', ['Coscia, lato esterno, al centro', 'Outer thigh, middle'], certa('QUAD'));
-z('CA.VL.D', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'D', ['Coscia, lato esterno, in basso', 'Outer thigh, lower'], certa('QUAD'));
-z('CA.VM', 'CA', 'coscia', 'coscia', ['Vasto mediale', 'Vastus medialis'], 'D', ['Coscia davanti, interno sopra il ginocchio', 'Front of thigh, inner side above the knee'], certa('QUAD'));
+z('CA.RF.P', 'CA', 'coscia', 'coscia', ['Retto femorale', 'Rectus femoris'], 'P', ['Coscia davanti, in alto', 'Front of thigh, upper', 'Muslo delante, arriba', 'Oberschenkel vorne, oben'], certa('QUAD'));
+z('CA.RF.M', 'CA', 'coscia', 'coscia', ['Retto femorale', 'Rectus femoris'], 'M', ['Coscia davanti, al centro', 'Front of thigh, middle', 'Muslo delante, en el centro', 'Oberschenkel vorne, Mitte'], certa('QUAD'));
+z('CA.DISTALE', 'CA', 'coscia', 'coscia', ['Regione distale del quadricipite (tendine quadricipitale)', 'Distal quadriceps (quadriceps tendon)'], 'D', ['Coscia davanti, sopra il ginocchio', 'Front of thigh, above the knee', 'Muslo delante, encima de la rodilla', 'Oberschenkel vorne, über dem Knie'], certa('QUAD'));
+z('CA.VL.P', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'P', ['Coscia, lato esterno, in alto', 'Outer thigh, upper', 'Muslo, lado externo, arriba', 'Oberschenkel außen, oben'], certa('QUAD'));
+z('CA.VL.M', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'M', ['Coscia, lato esterno, al centro', 'Outer thigh, middle', 'Muslo, lado externo, en el centro', 'Oberschenkel außen, Mitte'], certa('QUAD'));
+z('CA.VL.D', 'CA', 'coscia', 'coscia', ['Vasto laterale', 'Vastus lateralis'], 'D', ['Coscia, lato esterno, in basso', 'Outer thigh, lower', 'Muslo, lado externo, abajo', 'Oberschenkel außen, unten'], certa('QUAD'));
+z('CA.VM', 'CA', 'coscia', 'coscia', ['Vasto mediale', 'Vastus medialis'], 'D', ['Coscia davanti, interno sopra il ginocchio', 'Front of thigh, inner side above the knee', 'Muslo delante, lado interno encima de la rodilla', 'Oberschenkel vorne, innen über dem Knie'], certa('QUAD'));
 // COSCIA MEDIALE
-z('CM.ADD_LUNGO', 'CM', 'coscia', 'coscia', ['Adduttore lungo (regione adduttoria prossimale)', 'Adductor longus (proximal adductor region)'], 'P', ['Interno coscia, in alto', 'Inner thigh, upper'], operativa('ANCA'));
-z('CM.MEDIALE_DIST', 'CM', 'coscia', 'coscia', ['Regione mediale media e distale (adduttori distali, gracile)', 'Mid and distal medial region (distal adductors, gracilis)'], 'M', ['Interno coscia, a metà', 'Inner thigh, middle'], nessuna);
-z('CM.GRANDE_ADD', 'CM', 'coscia', 'coscia', ['Grande adduttore', 'Adductor magnus'], null, ['Interno coscia, verso il dietro', 'Inner thigh, towards the back'], operativa('HAMSTRING'));
+z('CM.ADD_LUNGO', 'CM', 'coscia', 'coscia', ['Adduttore lungo (regione adduttoria prossimale)', 'Adductor longus (proximal adductor region)'], 'P', ['Interno coscia, in alto', 'Inner thigh, upper', 'Muslo interno, arriba', 'Oberschenkel innen, oben'], operativa('ANCA'));
+z('CM.MEDIALE_DIST', 'CM', 'coscia', 'coscia', ['Regione mediale media e distale (adduttori distali, gracile)', 'Mid and distal medial region (distal adductors, gracilis)'], 'M', ['Interno coscia, a metà', 'Inner thigh, middle', 'Muslo interno, en el centro', 'Oberschenkel innen, Mitte'], nessuna);
+z('CM.GRANDE_ADD', 'CM', 'coscia', 'coscia', ['Grande adduttore', 'Adductor magnus'], null, ['Interno coscia, verso il dietro', 'Inner thigh, towards the back', 'Muslo interno, hacia atrás', 'Oberschenkel innen, nach hinten'], operativa('HAMSTRING'));
 // COSCIA POSTERIORE
-for (const [m, anat, pos] of [['BF', ['Bicipite femorale', 'Biceps femoris'], ['esterno', 'outer']], ['ST', ['Semitendinoso', 'Semitendinosus'], ['al centro', 'centre']], ['SM', ['Semimembranoso', 'Semimembranosus'], ['interno', 'inner']]]) {
-  for (const [lv, alt] of [['P', ['in alto', 'upper']], ['M', ['a metà', 'middle']], ['D', ['in basso', 'lower']]]) {
-    z(`CP.${m}.${lv}`, 'CP', 'coscia', 'coscia', anat, lv, [`Coscia dietro, ${pos[0]}, ${alt[0]}`, `Back of thigh, ${pos[1]}, ${alt[1]}`], certa('HAMSTRING'));
+for (const [m, anat, pos] of [['BF', ['Bicipite femorale', 'Biceps femoris'], ['esterno', 'outer', 'externo', 'außen']], ['ST', ['Semitendinoso', 'Semitendinosus'], ['al centro', 'centre', 'centro', 'Mitte']], ['SM', ['Semimembranoso', 'Semimembranosus'], ['interno', 'inner', 'interno', 'innen']]]) {
+  for (const [lv, alt] of [['P', ['in alto', 'upper', 'arriba', 'oben']], ['M', ['a metà', 'middle', 'a media altura', 'auf halber Höhe']], ['D', ['in basso', 'lower', 'abajo', 'unten']]]) {
+    z(`CP.${m}.${lv}`, 'CP', 'coscia', 'coscia', anat, lv, [`Coscia dietro, ${pos[0]}, ${alt[0]}`, `Back of thigh, ${pos[1]}, ${alt[1]}`, `Muslo detrás, ${pos[2]}, ${alt[2]}`, `Oberschenkel hinten, ${pos[3]}, ${alt[3]}`], certa('HAMSTRING'));
   }
 }
 // GINOCCHIO
-z('GI.ROTULA', 'GI', 'ginocchio', 'ginocchio', ['Rotula', 'Patella'], null, ['Rotula', 'Kneecap'], certa('GINOCCHIO'));
-z('GI.TENDINE_ROT', 'GI', 'ginocchio', 'ginocchio', ['Tendine rotuleo', 'Patellar tendon'], null, ['Subito sotto la rotula', 'Just below the kneecap'], certa('GINOCCHIO'));
-z('GI.INFRAROT', 'GI', 'ginocchio', 'ginocchio', ['Regione infrarotulea (tuberosità tibiale)', 'Infrapatellar region (tibial tuberosity)'], null, ['Sotto la rotula, sull\'osso', 'Below the kneecap, on the bone'], certa('GINOCCHIO'));
-z('GI.MEDIALE', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione mediale', 'Knee, medial region'], null, ['Ginocchio, lato interno', 'Knee, inner side'], certa('GINOCCHIO'));
-z('GI.LATERALE', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione laterale', 'Knee, lateral region'], null, ['Ginocchio, lato esterno', 'Knee, outer side'], certa('GINOCCHIO'));
-z('GI.POST_MED', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione posteromediale', 'Knee, posteromedial region'], null, ['Dietro il ginocchio, interno', 'Back of the knee, inner'], certa('GINOCCHIO'));
-z('GI.POPLITEO', 'GI', 'ginocchio', 'ginocchio', ['Cavo popliteo', 'Popliteal fossa'], null, ['Dietro il ginocchio, al centro', 'Back of the knee, centre'], certa('GINOCCHIO'));
-z('GI.POST_LAT', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione posterolaterale', 'Knee, posterolateral region'], null, ['Dietro il ginocchio, esterno', 'Back of the knee, outer'], certa('GINOCCHIO'));
+z('GI.ROTULA', 'GI', 'ginocchio', 'ginocchio', ['Rotula', 'Patella'], null, ['Rotula', 'Kneecap', 'Rótula', 'Kniescheibe'], certa('GINOCCHIO'));
+z('GI.TENDINE_ROT', 'GI', 'ginocchio', 'ginocchio', ['Tendine rotuleo', 'Patellar tendon'], null, ['Subito sotto la rotula', 'Just below the kneecap', 'Justo debajo de la rótula', 'Direkt unter der Kniescheibe'], certa('GINOCCHIO'));
+z('GI.INFRAROT', 'GI', 'ginocchio', 'ginocchio', ['Regione infrarotulea (tuberosità tibiale)', 'Infrapatellar region (tibial tuberosity)'], null, ['Sotto la rotula, sull\'osso', 'Below the kneecap, on the bone', 'Debajo de la rótula, sobre el hueso', 'Unter der Kniescheibe, auf dem Knochen'], certa('GINOCCHIO'));
+z('GI.MEDIALE', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione mediale', 'Knee, medial region'], null, ['Ginocchio, lato interno', 'Knee, inner side', 'Rodilla, lado interno', 'Knie innen'], certa('GINOCCHIO'));
+z('GI.LATERALE', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione laterale', 'Knee, lateral region'], null, ['Ginocchio, lato esterno', 'Knee, outer side', 'Rodilla, lado externo', 'Knie außen'], certa('GINOCCHIO'));
+z('GI.POST_MED', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione posteromediale', 'Knee, posteromedial region'], null, ['Dietro il ginocchio, interno', 'Back of the knee, inner', 'Detrás de la rodilla, interno', 'Kniekehle innen'], certa('GINOCCHIO'));
+z('GI.POPLITEO', 'GI', 'ginocchio', 'ginocchio', ['Cavo popliteo', 'Popliteal fossa'], null, ['Dietro il ginocchio, al centro', 'Back of the knee, centre', 'Detrás de la rodilla, en el centro', 'Kniekehle Mitte'], certa('GINOCCHIO'));
+z('GI.POST_LAT', 'GI', 'ginocchio', 'ginocchio', ['Ginocchio, regione posterolaterale', 'Knee, posterolateral region'], null, ['Dietro il ginocchio, esterno', 'Back of the knee, outer', 'Detrás de la rodilla, externo', 'Kniekehle außen'], certa('GINOCCHIO'));
 // GAMBA ANTERIORE E LATERALE
-z('GN.TIBIALE', 'GN', 'gamba', 'gamba', ['Regione tibiale (margine mediale della tibia)', 'Tibial region (medial tibial border)'], null, ['Stinco, sull\'osso', 'Shin, on the bone'], nessuna);
-z('GN.TIB_ANT', 'GN', 'gamba', 'gamba', ['Tibiale anteriore (regione anterolaterale)', 'Tibialis anterior (anterolateral region)'], null, ['Stinco, muscolo davanti', 'Shin, front muscle'], nessuna);
-z('GN.ESTENSORI', 'GN', 'gamba', 'gamba', ['Estensori delle dita (regione anterolaterale distale)', 'Toe extensors (distal anterolateral region)'], null, ['Stinco, in basso davanti', 'Lower shin, front'], nessuna);
-z('GN.PERONEALE', 'GN', 'gamba', 'gamba', ['Regione peroneale / fibulare', 'Peroneal / fibular region'], null, ['Gamba, lato esterno', 'Outer lower leg'], nessuna);
+z('GN.TIBIALE', 'GN', 'gamba', 'gamba', ['Regione tibiale (margine mediale della tibia)', 'Tibial region (medial tibial border)'], null, ['Stinco, sull\'osso', 'Shin, on the bone', 'Espinilla, sobre el hueso', 'Schienbein, auf dem Knochen'], nessuna);
+z('GN.TIB_ANT', 'GN', 'gamba', 'gamba', ['Tibiale anteriore (regione anterolaterale)', 'Tibialis anterior (anterolateral region)'], null, ['Stinco, muscolo davanti', 'Shin, front muscle', 'Espinilla, músculo delantero', 'Schienbein, vorderer Muskel'], nessuna);
+z('GN.ESTENSORI', 'GN', 'gamba', 'gamba', ['Estensori delle dita (regione anterolaterale distale)', 'Toe extensors (distal anterolateral region)'], null, ['Stinco, in basso davanti', 'Lower shin, front', 'Espinilla, abajo delante', 'Unteres Schienbein vorne'], nessuna);
+z('GN.PERONEALE', 'GN', 'gamba', 'gamba', ['Regione peroneale / fibulare', 'Peroneal / fibular region'], null, ['Gamba, lato esterno', 'Outer lower leg', 'Pierna, lado externo', 'Unterschenkel außen'], nessuna);
 // GAMBA POSTERIORE
-z('GP.GASTRO_MED', 'GP', 'gamba', 'gamba', ['Gastrocnemio mediale', 'Medial gastrocnemius'], null, ['Polpaccio, interno, in alto', 'Calf, inner, upper'], certa('POLPACCIO'));
-z('GP.GASTRO_LAT', 'GP', 'gamba', 'gamba', ['Gastrocnemio laterale', 'Lateral gastrocnemius'], null, ['Polpaccio, esterno, in alto', 'Calf, outer, upper'], certa('POLPACCIO'));
-z('GP.SOLEO', 'GP', 'gamba', 'gamba', ['Soleo', 'Soleus'], null, ['Polpaccio, ai lati, a metà', 'Calf, sides, middle'], certa('POLPACCIO'));
-z('GP.CENTRALE', 'GP', 'gamba', 'gamba', ['Regione centrale del polpaccio (giunzione miotendinea)', 'Central calf (musculotendinous junction)'], null, ['Polpaccio, al centro', 'Calf, centre'], certa('POLPACCIO'));
-z('GP.DISTALE', 'GP', 'gamba', 'gamba', ['Regione distale del polpaccio', 'Distal calf'], null, ['Polpaccio, in basso', 'Lower calf'], certa('POLPACCIO'));
+z('GP.GASTRO_MED', 'GP', 'gamba', 'gamba', ['Gastrocnemio mediale', 'Medial gastrocnemius'], null, ['Polpaccio, interno, in alto', 'Calf, inner, upper', 'Gemelo, interno, arriba', 'Wade innen, oben'], certa('POLPACCIO'));
+z('GP.GASTRO_LAT', 'GP', 'gamba', 'gamba', ['Gastrocnemio laterale', 'Lateral gastrocnemius'], null, ['Polpaccio, esterno, in alto', 'Calf, outer, upper', 'Gemelo, externo, arriba', 'Wade außen, oben'], certa('POLPACCIO'));
+z('GP.SOLEO', 'GP', 'gamba', 'gamba', ['Soleo', 'Soleus'], null, ['Polpaccio, ai lati, a metà', 'Calf, sides, middle', 'Gemelo, a los lados, en el centro', 'Wade seitlich, Mitte'], certa('POLPACCIO'));
+z('GP.CENTRALE', 'GP', 'gamba', 'gamba', ['Regione centrale del polpaccio (giunzione miotendinea)', 'Central calf (musculotendinous junction)'], null, ['Polpaccio, al centro', 'Calf, centre', 'Gemelo, en el centro', 'Wade Mitte'], certa('POLPACCIO'));
+z('GP.DISTALE', 'GP', 'gamba', 'gamba', ['Regione distale del polpaccio', 'Distal calf'], null, ['Polpaccio, in basso', 'Lower calf', 'Gemelo, abajo', 'Untere Wade'], certa('POLPACCIO'));
 // CAVIGLIA (Achille → Caviglia: corrispondenza indicata nel brief del 08/12/2026)
-z('CV.ANTERIORE', 'CV', 'piede', 'caviglia_piede', ['Caviglia anteriore', 'Anterior ankle'], null, ['Caviglia, davanti', 'Front of the ankle'], certa('CAVIGLIA'));
-z('CV.MEDIALE', 'CV', 'piede', 'caviglia_piede', ['Caviglia mediale (regione malleolare mediale)', 'Medial ankle (medial malleolar region)'], null, ['Caviglia, lato interno', 'Ankle, inner side'], certa('CAVIGLIA'));
-z('CV.LATERALE', 'CV', 'piede', 'caviglia_piede', ['Caviglia laterale (regione malleolare laterale)', 'Lateral ankle (lateral malleolar region)'], null, ['Caviglia, lato esterno', 'Ankle, outer side'], certa('CAVIGLIA'));
-z('CV.POST_MED', 'CV', 'piede', 'caviglia_piede', ['Caviglia, regione posteriore mediale (retromalleolare)', 'Ankle, posteromedial (retromalleolar)'], null, ['Caviglia dietro, interno', 'Back of the ankle, inner'], certa('CAVIGLIA'));
-z('CV.POST_LAT', 'CV', 'piede', 'caviglia_piede', ['Caviglia, regione posteriore laterale (retromalleolare)', 'Ankle, posterolateral (retromalleolar)'], null, ['Caviglia dietro, esterno', 'Back of the ankle, outer'], certa('CAVIGLIA'));
-z('CV.ACHILLE', 'CV', 'piede', 'caviglia_piede', ['Tendine d\'Achille', 'Achilles tendon'], null, ['Tendine sopra il tallone', 'Tendon above the heel'], certa('CAVIGLIA'));
+z('CV.ANTERIORE', 'CV', 'piede', 'caviglia_piede', ['Caviglia anteriore', 'Anterior ankle'], null, ['Caviglia, davanti', 'Front of the ankle', 'Tobillo, delante', 'Sprunggelenk vorne'], certa('CAVIGLIA'));
+z('CV.MEDIALE', 'CV', 'piede', 'caviglia_piede', ['Caviglia mediale (regione malleolare mediale)', 'Medial ankle (medial malleolar region)'], null, ['Caviglia, lato interno', 'Ankle, inner side', 'Tobillo, lado interno', 'Sprunggelenk innen'], certa('CAVIGLIA'));
+z('CV.LATERALE', 'CV', 'piede', 'caviglia_piede', ['Caviglia laterale (regione malleolare laterale)', 'Lateral ankle (lateral malleolar region)'], null, ['Caviglia, lato esterno', 'Ankle, outer side', 'Tobillo, lado externo', 'Sprunggelenk außen'], certa('CAVIGLIA'));
+z('CV.POST_MED', 'CV', 'piede', 'caviglia_piede', ['Caviglia, regione posteriore mediale (retromalleolare)', 'Ankle, posteromedial (retromalleolar)'], null, ['Caviglia dietro, interno', 'Back of the ankle, inner', 'Tobillo detrás, interno', 'Sprunggelenk hinten, innen'], certa('CAVIGLIA'));
+z('CV.POST_LAT', 'CV', 'piede', 'caviglia_piede', ['Caviglia, regione posteriore laterale (retromalleolare)', 'Ankle, posterolateral (retromalleolar)'], null, ['Caviglia dietro, esterno', 'Back of the ankle, outer', 'Tobillo detrás, externo', 'Sprunggelenk hinten, außen'], certa('CAVIGLIA'));
+z('CV.ACHILLE', 'CV', 'piede', 'caviglia_piede', ['Tendine d\'Achille', 'Achilles tendon'], null, ['Tendine sopra il tallone', 'Tendon above the heel', 'Tendón encima del talón', 'Sehne über der Ferse'], certa('CAVIGLIA'));
 // PIEDE
-z('PD.DORSO', 'PD', 'piede', 'caviglia_piede', ['Dorso del piede', 'Dorsum of the foot'], null, ['Collo del piede', 'Top of the foot'], certa('PIEDE'));
-z('PD.MEDIALE', 'PD', 'piede', 'caviglia_piede', ['Piede, regione mediale', 'Foot, medial region'], null, ['Piede, lato interno', 'Foot, inner side'], certa('PIEDE'));
-z('PD.LATERALE', 'PD', 'piede', 'caviglia_piede', ['Piede, regione laterale', 'Foot, lateral region'], null, ['Piede, lato esterno', 'Foot, outer side'], certa('PIEDE'));
-z('PD.METATARSALE', 'PD', 'piede', 'caviglia_piede', ['Regione metatarsale (avampiede)', 'Metatarsal region (forefoot)'], null, ['Avampiede', 'Forefoot'], certa('PIEDE'));
-z('PD.ALLUCE', 'PD', 'piede', 'caviglia_piede', ['Alluce', 'Big toe'], null, ['Alluce', 'Big toe'], certa('PIEDE'));
-z('PD.DITA', 'PD', 'piede', 'caviglia_piede', ['Dita del piede', 'Toes'], null, ['Dita del piede', 'Toes'], certa('PIEDE'));
-z('PD.TALLONE', 'PD', 'piede', 'caviglia_piede', ['Tallone (regione calcaneare)', 'Heel (calcaneal region)'], null, ['Tallone', 'Heel'], certa('PIEDE'));
-z('PD.PIANTA', 'PD', 'piede', 'caviglia_piede', ['Pianta del piede', 'Sole of the foot'], null, ['Pianta del piede', 'Sole of the foot'], certa('PIEDE'));
+z('PD.DORSO', 'PD', 'piede', 'caviglia_piede', ['Dorso del piede', 'Dorsum of the foot'], null, ['Collo del piede', 'Top of the foot', 'Empeine', 'Fußrücken'], certa('PIEDE'));
+z('PD.MEDIALE', 'PD', 'piede', 'caviglia_piede', ['Piede, regione mediale', 'Foot, medial region'], null, ['Piede, lato interno', 'Foot, inner side', 'Pie, lado interno', 'Fuß innen'], certa('PIEDE'));
+z('PD.LATERALE', 'PD', 'piede', 'caviglia_piede', ['Piede, regione laterale', 'Foot, lateral region'], null, ['Piede, lato esterno', 'Foot, outer side', 'Pie, lado externo', 'Fuß außen'], certa('PIEDE'));
+z('PD.METATARSALE', 'PD', 'piede', 'caviglia_piede', ['Regione metatarsale (avampiede)', 'Metatarsal region (forefoot)'], null, ['Avampiede', 'Forefoot', 'Antepié', 'Vorfuß'], certa('PIEDE'));
+z('PD.ALLUCE', 'PD', 'piede', 'caviglia_piede', ['Alluce', 'Big toe'], null, ['Alluce', 'Big toe', 'Dedo gordo del pie', 'Großzehe'], certa('PIEDE'));
+z('PD.DITA', 'PD', 'piede', 'caviglia_piede', ['Dita del piede', 'Toes'], null, ['Dita del piede', 'Toes', 'Dedos del pie', 'Zehen'], certa('PIEDE'));
+z('PD.TALLONE', 'PD', 'piede', 'caviglia_piede', ['Tallone (regione calcaneare)', 'Heel (calcaneal region)'], null, ['Tallone', 'Heel', 'Talón', 'Ferse'], certa('PIEDE'));
+z('PD.PIANTA', 'PD', 'piede', 'caviglia_piede', ['Pianta del piede', 'Sole of the foot'], null, ['Pianta del piede', 'Sole of the foot', 'Planta del pie', 'Fußsohle'], certa('PIEDE'));
 
 export const ZONE = Z;
 export const zona = (codice) => Z.find(x => x.codice === codice);

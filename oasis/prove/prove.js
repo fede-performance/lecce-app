@@ -2,6 +2,8 @@
 // coerenza dei numeri demo. Aprire /oasis/prove/ dal server locale: il risultato è in pagina e in window.ESITO.
 import it from '../js/core/strings/it.js';
 import en from '../js/core/strings/en.js';
+import es from '../js/core/strings/es.js';
+import de from '../js/core/strings/de.js';
 import { verifica, verificaNessunDatoSanitario, METODI_SERVIZIO } from '../js/data/contratti.js';
 import { creaServizioDemo } from '../js/data/demo/servizio-demo.js';
 import { creaServizioReale, daSportASedute, daSaltiAVald } from '../js/data/real/servizio-reale.js';
@@ -34,6 +36,14 @@ async function esegui() {
   const seg = s => (String(s).match(/\{\w+\}/g) || []).sort().join();
   const segDiversi = ki.filter(k => k in en && seg(it[k]) !== seg(en[k]));
   prova('IT/EN: stessi segnaposto {…}', !segDiversi.length, segDiversi.join(','));
+  // (01/01/2027) spagnolo e tedesco: stesse regole dell'inglese
+  for (const [nome, L] of [['ES', es], ['DE', de]]) {
+    const kl = Object.keys(L);
+    prova(`IT/${nome}: stesse chiavi`, ki.length === kl.length && ki.every(k => k in L), `mancanti: ${ki.filter(k => !(k in L)).join(',')} in più: ${kl.filter(k => !(k in it)).join(',')}`);
+    prova(`IT/${nome}: nessun testo vuoto`, kl.every(k => String(L[k]).trim()));
+    const d = ki.filter(k => k in L && seg(it[k]) !== seg(L[k]));
+    prova(`IT/${nome}: stessi segnaposto {…}`, !d.length, d.join(','));
+  }
 
   // 2. servizi: stessi metodi
   const demo = creaServizioDemo(), reale = creaServizioReale();
@@ -90,6 +100,11 @@ async function esegui() {
   // 7a. definizioni e scala RPE
   prova('Morning: 5 voci nelle colonne E, F, G, H, K del foglio', MORNING.voci.map(v => v.colonna).join() === 'E,F,G,H,K');
   prova('Morning: domande ed estremi presenti in IT e in EN', MORNING.voci.every(v => ['domanda', 'min', 'max'].every(k => v[k].it && v[k].en)));
+  prova('Morning e RPE: domande, estremi, dolore, natura ed etichette anche in ES e DE', ['es', 'de'].every(l => MORNING.voci.every(v => ['domanda', 'min', 'max'].every(k => v[k][l]))
+    && [MORNING.dolore.domanda, MORNING.dolore.dove, MORNING.dolore.dove_aiuto, MORNING.natura.domanda, MORNING.natura.aiuto].every(x => x[l])
+    && MORNING.natura.opzioni.every(o => o.nome[l]) && Object.values(RPE_ETICHETTE).every(e => e[l])));
+  prova('Body Map: nomi per il giocatore, parti, regioni e categorie anche in ES e DE', ['es', 'de'].every(l => ZONE.every(z => z.atleta[l])
+    && Object.values(SEGMENTI).every(s => s.nome[l]) && Object.values(REGIONI).every(r => r[l]) && CATEGORIE.every(c => c.nome[l]) && DISTRETTI.every(d => d.nome[l])));
   prova('Readiness: tutte 4 → 80, tutte 1 → 20, tutte 5 → 100', readiness({ sonno: 4, recupero: 4, indolenzimento: 4, traumatico: 4, motivazione: 4 }) === 80
     && readiness({ sonno: 1, recupero: 1, indolenzimento: 1, traumatico: 1, motivazione: 1 }) === 20 && readiness({ sonno: 5, recupero: 5, indolenzimento: 5, traumatico: 5, motivazione: 5 }) === 100);
   prova('Readiness: con una voce mancante non si calcola', readiness({ sonno: 4, recupero: 4, indolenzimento: 4, traumatico: 4 }) === null);

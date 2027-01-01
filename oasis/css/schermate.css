@@ -231,6 +231,7 @@
 .scelta-lingua b { font-family: var(--font-titoli); font-size: 18px; color: var(--navy); }
 .scelta-lingua button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
 .scelta-lingua button[aria-pressed="true"] b { color: var(--cyan); }
+.scelta-lingua .bandiera { box-shadow: 0 0 0 1px #C8D2E0; margin-bottom: 4px; }
 .riga-icona { display: flex; gap: var(--s3); align-items: flex-start; margin: 0; color: var(--testo-2); }
 .riga-icona svg { width: 22px; height: 22px; flex: none; color: var(--cyan-scuro); }
 .esito { color: var(--verde); font-weight: 600; margin: var(--s2) 0 0; }
