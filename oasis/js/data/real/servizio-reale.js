@@ -79,7 +79,7 @@ const nn = (v) => (v === null || v === undefined || v === '' ? null : Number(v))
 const tondo = (v, c) => (v === null ? null : Math.round(v * 10 ** c) / 10 ** c);
 export function daSportASedute(risposta) {
   const sedute = (risposta.gps || []).map(r => ({
-    id: `gps-${r.data}-${r.sessione}`, data: r.data, sessione: r.sessione, tipo: r.tipo, ufficiale: !!r.ufficiale,
+    id: `gps-${r.data}-${r.sessione}${r.tipo === 'individuale' ? '-ind' : ''}`, data: r.data, sessione: r.sessione, tipo: r.tipo, ufficiale: !!r.ufficiale,
     md: r.md || null, gara: r.gara || null, minuti: nn(r.minuti),
     td_km: tondo(nn(r.distanza_m) === null ? null : nn(r.distanza_m) / 1000, 2),
     hsr_m: nn(r.d2025_m),          // 20–25 km/h («Distance 20-25 km/h»), come HSR nel Performance Lab
@@ -89,6 +89,7 @@ export function daSportASedute(risposta) {
   }));
   return {
     allenamenti: sedute.filter(x => x.tipo === 'allenamento'), gare: sedute.filter(x => x.tipo === 'gara'),
+    individuali: sedute.filter(x => x.tipo === 'individuale'),   // (01/01/2027) sedute individuali di campo: mai nei totali o nelle medie
     aggiornamento: risposta.aggiornamento || null, metriche: risposta.metriche || null, dal: risposta.dal, al: risposta.al, fonte: 'oasis',
   };
 }

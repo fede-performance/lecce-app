@@ -104,7 +104,7 @@
  * @typedef {Object} SedutaGps              una riga Full Training o Full Match del giocatore
  * @property {string} id
  * @property {string} data
- * @property {'allenamento'|'gara'} tipo
+ * @property {'allenamento'|'gara'|'individuale'} tipo   individuale = seduta individuale di campo (fuori da totali e medie)
  * @property {string} md                    giorno MD dal Season Plan (es. MD-3, MD+1, MD)
  * @property {TestoBilingue|null} gara      solo per le gare
  * @property {number|null} minuti           solo per le gare
@@ -167,7 +167,7 @@ export const verifica = {
     ...(p.esercizi || []).flatMap(x => [!x.nome && 'esercizio.nome', !(x.serie > 0) && 'esercizio.serie', !testo(x.ripetizioni) && 'esercizio.ripetizioni']),
   ].filter(Boolean),
   seduta: (s) => [
-    !s.id && 'id', !iso(s.data) && 'data', !['allenamento', 'gara'].includes(s.tipo) && 'tipo',
+    !s.id && 'id', !iso(s.data) && 'data', !['allenamento', 'gara', 'individuale'].includes(s.tipo) && 'tipo',   // individuale dal 01/01/2027
     // null = «dato non disponibile» (mai sostituito con zero); un numero deve essere ≥ 0
     ...METRICHE_SEDUTA.filter(k => !(s[k] === null || (typeof s[k] === 'number' && s[k] >= 0))),
     s.tipo === 'gara' && !(s.minuti > 0 && s.minuti <= 130) && 'minuti',

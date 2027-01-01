@@ -491,6 +491,22 @@ async function esegui() {
     && trova('2026-12-05', 'CMJ', 'altezza')[0].valore === 40, JSON.stringify(tentR));
   prova('Adattatore salti: asimmetria = la più bassa del giorno, senza segno; valore mancante scartato (mai 0)',
     trova('2026-12-04', 'SLJ', 'asimmetria')[0].valore === 3.5 && !trova('2026-12-04', 'CMJ', 'rsi').length);
+  // (01/01/2027) sedute INDIVIDUALI di campo: separate, mai nei totali, nelle medie o nei confronti
+  const rispInd = { ...rispostaServer, gps: [...rispostaServer.gps,
+    { data: '2026-12-08', sessione: 'AM', tipo: 'individuale', ufficiale: false, minuti: 38, distanza_m: 3100, d20_m: 150, d25_m: 20, d2025_m: 130, acc: 12, dec: 10, vmax_kmh: 29.5, player_load: null, md: null, gara: null }] };
+  const sedI = daSportASedute(rispInd);
+  prova('Individuali: separate da allenamenti e gare, conformi al contratto', sedI.individuali.length === 1 && sedI.allenamenti.length === 1 && sedI.gare.length === 1
+    && !verifica.seduta(sedI.individuali[0]).length, JSON.stringify(verifica.seduta(sedI.individuali[0])));
+  prova('Individuali: identificativo diverso dalla seduta di squadra nella stessa sessione', new Set([...sedI.allenamenti, ...sedI.individuali].map(x => x.id)).size === 2);
+  const servInd = { profilo: async () => ({ nome: 'Demo', cognome: 'Atleta' }), gps: async () => sedI, vald: async () => [], radar: async () => null };
+  const htmlInd = await playerId.disegna({ rotta: { parametri: { periodo: 'individuali' } }, servizio: servInd, profilo: null });
+  prova('Individuali: scheda propria con i dati e la nota «non entra nelle medie», senza confronti', htmlInd.includes(it.per_individuali) && htmlInd.includes(it.individuali_nota)
+    && htmlInd.includes(it.individuale_titolo) && !htmlInd.includes('rispetto alla'), htmlInd.slice(0, 400));
+  const htmlSett = await playerId.disegna({ rotta: { parametri: { periodo: 'settimana' } }, servizio: servInd, profilo: null });
+  prova('Individuali: i totali della settimana contano 1 seduta (solo squadra)', htmlSett.includes('>1<'), '');
+  const servSenza = { ...servInd, gps: async () => daSportASedute(rispostaServer) };
+  const htmlSenza = await playerId.disegna({ rotta: { parametri: {} }, servizio: servSenza, profilo: null });
+  prova('Individuali: senza sedute individuali la scheda non compare', !htmlSenza.includes(it.per_individuali));
   prova('Adattatore salti: identificativi unici anche con più tentativi', new Set(tentR.map(v => v.id)).size === tentR.length && tentR.every(v => !verifica.vald(v).length));
   prova('Adattatori: nessun identificativo di atleta nei dati della schermata', !JSON.stringify({ sedR, valdR }).includes('atleta_id'));
   // 8c. radar demo: stessa forma del server, tutti gli stati, nessun dato dei compagni né sanitario

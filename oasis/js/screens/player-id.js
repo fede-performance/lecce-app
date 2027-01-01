@@ -86,6 +86,24 @@ function vistaSeduta(sedute, par) {
   </div>`;
 }
 
+// (01/01/2027) sedute INDIVIDUALI di campo: i numeri della seduta, senza confronti; non entrano in totali, medie e radar
+function vistaIndividuali(sedute, par) {
+  const ordinate = [...sedute].sort((a, b) => b.data.localeCompare(a.data));
+  const s = ordinate.find(x => x.id === par.seduta) || ordinate[0];
+  if (!s) return vuoto(t('nessun_dato'));
+  const m = metrica(par.metrica);
+  const ultime = ordinate.slice(0, 10).reverse();
+  return `<div class="blocco-gps">
+    <label class="campo-scelta"><span>${esc(t('scegli_seduta'))}</span>
+      <select data-scegli="seduta">${ordinate.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? 'selected' : ''}>${esc(giornoSett(x.data))} ${esc(dataBreve(x.data))}${x.sessione && x.sessione !== 'AM' ? ' · ' + esc(x.sessione) : ''}</option>`).join('')}</select></label>
+    ${riquadro({ titolo: `${t('individuale_titolo')} · ${dataMedia(s.data)}`, classe: 'intera', corpo: `<div class="indicatori">${[{ nome: 'm_durata', k: 'minuti', dec: 0, u: 'u_min' }, ...METRICHE].map(mm =>
+      indicatore(t(mm.nome), valoreO(s[mm.k], mm.dec), c(s[mm.k]) ? unita(mm) : '', c(s[mm.k]) ? '' : esc(t('dato_non_disponibile')))).join('')}</div>
+      <p class="piccolo muto">${esc(t('individuali_nota'))}</p>` })}
+    ${riquadro({ classe: 'intera', corpo: `${scegliMetrica(m.k)}${graficoO(ultime.map(x => ({ etichetta: dataBreve(x.data), dettaglio: '', valore: x[m.k] })),
+      (punti) => graficoBarre({ id: 'individuali', titolo: t('per_seduta_titolo', { metrica: t(m.nome) }) + (unita(m) ? ` (${unita(m)})` : ''), unita: unita(m), decimali: m.dec, punti }))}` })}
+  </div>`;
+}
+
 function vistaPeriodo(sedute, par, tipo) {
   const oggi = oggiIso();
   const chiave = tipo === 'settimana' ? (s) => lunediDi(s.data) : (s) => s.data.slice(0, 7);
@@ -222,14 +240,20 @@ export default {
   async disegna({ rotta, servizio, profilo }) {
     const par = rotta.parametri;
     const vista = ['allenamento', 'gare', 'vald', 'radar'].includes(par.vista) ? par.vista : 'allenamento';
-    const periodo = ['seduta', 'settimana', 'mese', 'andamento'].includes(par.periodo) ? par.periodo : 'seduta';
+    const periodi = ['seduta', 'settimana', 'mese', 'andamento', 'individuali'];
+    let periodo = periodi.includes(par.periodo) ? par.periodo : 'seduta';
     const [p, gps, vald, radar] = await Promise.all([profilo ? Promise.resolve(profilo) : servizio.profilo(), servizio.gps(), servizio.vald(),
       vista === 'radar' ? servizio.radar() : Promise.resolve(null)]);
     let corpo;
     if (vista === 'allenamento') {
+      const individuali = (gps && gps.individuali) || [];   // la scheda compare solo a chi ha sedute individuali
+      if (periodo === 'individuali' && !individuali.length) periodo = 'seduta';
       const sotto = { seduta: () => vistaSeduta(gps.allenamenti, par), settimana: () => vistaPeriodo(gps.allenamenti, par, 'settimana'),
-        mese: () => vistaPeriodo(gps.allenamenti, par, 'mese'), andamento: () => vistaAndamento(gps.allenamenti, par) }[periodo]();
-      corpo = `${selettore('periodo', [['seduta', t('per_seduta')], ['settimana', t('per_settimana')], ['mese', t('per_mese')], ['andamento', t('per_andamento')]], periodo, t('id_tab_allenamento'))}${sotto}`;
+        mese: () => vistaPeriodo(gps.allenamenti, par, 'mese'), andamento: () => vistaAndamento(gps.allenamenti, par),
+        individuali: () => vistaIndividuali(individuali, par) }[periodo]();
+      const scelte = [['seduta', t('per_seduta')], ['settimana', t('per_settimana')], ['mese', t('per_mese')], ['andamento', t('per_andamento')],
+        ...(individuali.length ? [['individuali', t('per_individuali')]] : [])];
+      corpo = `${selettore('periodo', scelte, periodo, t('id_tab_allenamento'))}${sotto}`;
     } else if (vista === 'gare') corpo = vistaGare(gps.gare, par);
     else if (vista === 'radar') corpo = vistaRadar(radar);
     else corpo = vistaVald(vald, par);
