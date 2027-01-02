@@ -148,7 +148,7 @@ export const verifica = {
     !p.id && 'id', !p.nome && 'nome', !p.cognome && 'cognome',
     !numeroO(p.numero) && 'numero', p.ruolo !== null && !RUOLI.includes(p.ruolo) && 'ruolo',
     p.nascita !== null && !iso(p.nascita) && 'nascita', !numeroO(p.altezza_cm) && 'altezza_cm', !numeroO(p.peso_kg) && 'peso_kg',
-    !['it', 'en', 'es', 'de', 'fr'].includes(p.lingua) && 'lingua',
+    !['it', 'en', 'es', 'de', 'fr', 'pt'].includes(p.lingua) && 'lingua',
   ].filter(Boolean),
   evento: (e) => [
     !e.id && 'id', !iso(e.data) && 'data', !ora(e.ora) && 'ora', !TIPI_EVENTO.includes(e.tipo) && 'tipo',
